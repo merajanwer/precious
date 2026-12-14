@@ -1,4 +1,4 @@
-import { Award, BookOpen, Building2, FileCheck2, Globe, GraduationCap, HelpCircle, LayoutDashboard, LogOut, MessageSquare, MonitorPlay, ShieldCheck, Tags, Users } from 'lucide-react';
+import { Award, BookOpen, Building2, FileCheck2, Globe, GraduationCap, HelpCircle, IndianRupee, LayoutDashboard, LogOut, MessageSquare, MonitorPlay, ShieldCheck, Tags, Users, Wallet } from 'lucide-react';
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -19,6 +19,8 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
           { to: '/questions-admin', label: 'Question Bank', icon: HelpCircle, active: location.pathname === '/questions-admin' },
           { to: '/exams-admin', label: 'Exams & Admit Cards', icon: FileCheck2, active: location.pathname === '/exams-admin' },
           { to: '/results-admin', label: 'Results & Certificates', icon: Award, active: location.pathname === '/results-admin' },
+          { to: '/fees-admin', label: 'Fees & Vouchers', icon: IndianRupee, active: location.pathname === '/fees-admin' },
+          { to: '/wallet-admin', label: 'Franchisee & Wallet', icon: Wallet, active: location.pathname === '/wallet-admin' },
         ]
       : []),
     ...(isStaff

@@ -24,9 +24,12 @@ public static class DependencyInjection
         services.AddScoped<IQuestionBankRepository, QuestionBankRepository>();
         services.AddScoped<IExamOperationsRepository, ExamOperationsRepository>();
         services.AddScoped<IResultAndCertificateRepository, ResultAndCertificateRepository>();
+        services.AddScoped<IFeeAndVoucherRepository, FeeAndVoucherRepository>();
+        services.AddScoped<IFranchiseeWalletRepository, FranchiseeWalletRepository>();
 
         services.AddSingleton<IPasswordService, PasswordService>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
+        services.AddSingleton<IPaymentVerificationService, PaymentVerificationService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IGeoService, GeoService>();
         services.AddScoped<IPublicPortalService, PublicPortalService>();
@@ -37,6 +40,8 @@ public static class DependencyInjection
         services.AddScoped<IQuestionBankService, QuestionBankService>();
         services.AddScoped<IExamOperationsService, ExamOperationsService>();
         services.AddScoped<IResultAndCertificateService, ResultAndCertificateService>();
+        services.AddScoped<IFeeAndVoucherService, FeeAndVoucherService>();
+        services.AddScoped<IFranchiseeWalletService, FranchiseeWalletService>();
 
         return services;
     }

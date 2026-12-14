@@ -368,3 +368,85 @@ export interface CertificateRequestItem {
   certificateDeliveryStatus: string;
   certificateDeliveryDate: string;
 }
+
+export interface AccountHeadItem {
+  accountId: number;
+  name: string;
+  fid?: number | null;
+}
+
+export interface ExpenseVoucherItem {
+  voucherNo: number;
+  date1?: string | null;
+  paidRs: number;
+  payBy: string;
+  rsInword: string;
+  narration: string;
+  accountHeadId?: number | null;
+  accountHeadName?: string | null;
+}
+
+export interface FeePaymentPlanItem {
+  ffpId: number;
+  studentId: number;
+  candidateName: string;
+  rollNo: string;
+  feeInstallment: string;
+  feeDate?: string | null;
+}
+
+export interface FeeReceiptItem {
+  feeReceiptId: number;
+  studentId: number;
+  candidateName: string;
+  rollNo: string;
+  courseName: string;
+  cashCheque: string;
+  date1?: string | null;
+  total: number;
+  saleTax: number;
+  grandTotal: number;
+  remark: string;
+}
+
+export interface StudentFeeSummary {
+  studentId: number;
+  candidateName: string;
+  rollNo: string;
+  totalCourseFee: number;
+  downPaymentPaid: number;
+  totalReceiptsPaid: number;
+  dueAmount: number;
+  estimatedCurrentMonthFine: number;
+  receipts: FeeReceiptItem[];
+  plans: FeePaymentPlanItem[];
+}
+
+export interface FranchiseeAccount {
+  id: number;
+  franchiseeCode: string;
+  franchiseName: string;
+  instituteName: string;
+  mobileNo: string;
+  address: string;
+  username: string;
+  role: string;
+  isActive: boolean;
+  villageName?: string | null;
+  cityName?: string | null;
+  stateName?: string | null;
+  walletBalance: number;
+}
+
+export interface WalletLedgerEntry {
+  id: number;
+  franchiseeId: number;
+  franchiseName?: string | null;
+  walletAmount?: number | null;
+  deductAmount?: number | null;
+  studentId?: number | null;
+  studentName?: string | null;
+  remark?: string | null;
+  isActive: boolean;
+  addedDate?: string | null;
+}

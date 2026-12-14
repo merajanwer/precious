@@ -1,16 +1,20 @@
-import { GraduationCap, Printer } from 'lucide-react';
+import { GraduationCap, IndianRupee, Printer } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { http } from '../api/http';
-import type { StudentDetail } from '../types/api';
+import type { StudentDetail, StudentFeeSummary } from '../types/api';
 
 export const StudentPortalPage: React.FC = () => {
   const [student, setStudent] = useState<StudentDetail | null>(null);
+  const [feeSummary, setFeeSummary] = useState<StudentFeeSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     http
       .get<StudentDetail>('/students/me')
-      .then((r) => setStudent(r.data))
+      .then((r) => {
+        setStudent(r.data);
+        return http.get<StudentFeeSummary>(`/fees/student/${r.data.studentId}/summary`).then((f) => setFeeSummary(f.data)).catch(() => {});
+      })
       .catch(() => setError('Unable to load student profile.'));
   }, []);
 
@@ -65,6 +69,21 @@ export const StudentPortalPage: React.FC = () => {
           <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Postal Address</dt><dd>{student.postalAddress || '—'}</dd></div>
         </dl>
       </div>
+
+      {feeSummary && (
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
+            <IndianRupee className="h-4 w-4 text-emerald-600" />
+            <span>Fee Ledger Summary</span>
+          </div>
+          <div className="grid gap-3 text-xs sm:grid-cols-4">
+            <div className="rounded-lg bg-slate-50 p-3">Total Fee: <strong>Rs. {feeSummary.totalCourseFee}</strong></div>
+            <div className="rounded-lg bg-slate-50 p-3">Down Payment: <strong>Rs. {feeSummary.downPaymentPaid}</strong></div>
+            <div className="rounded-lg bg-emerald-50 p-3 text-emerald-900">Receipts Paid: <strong>Rs. {feeSummary.totalReceiptsPaid}</strong></div>
+            <div className="rounded-lg bg-amber-50 p-3 text-amber-900">Balance Due: <strong>Rs. {feeSummary.dueAmount}</strong></div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

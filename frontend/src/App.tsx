@@ -7,6 +7,8 @@ import { CoursesAdminPage } from './pages/CoursesAdminPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EnquiriesPage } from './pages/EnquiriesPage';
 import { ExamsAndAdmitPage } from './pages/ExamsAndAdmitPage';
+import { FeesAndVouchersPage } from './pages/FeesAndVouchersPage';
+import { FranchiseeAndWalletPage } from './pages/FranchiseeAndWalletPage';
 import { LoginPage } from './pages/LoginPage';
 import { MetaTagsPage } from './pages/MetaTagsPage';
 import { OnlineExamPage } from './pages/OnlineExamPage';
@@ -143,6 +145,22 @@ export const App: React.FC = () => (
           element={
             <ProtectedRoute>
               <ResultsAndCertificatesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/fees-admin"
+          element={
+            <ProtectedRoute>
+              <FeesAndVouchersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/wallet-admin"
+          element={
+            <ProtectedRoute>
+              <FranchiseeAndWalletPage />
             </ProtectedRoute>
           }
         />
