@@ -124,3 +124,102 @@ export interface MetaTagRecord {
   googleSiteVerification: string;
   msValidate: string;
 }
+
+export interface PaperItem {
+  pid: number;
+  paperName: string;
+  time?: number | null;
+  noOfQuestion?: number | null;
+  orders?: number | null;
+  examDate?: string | null;
+  examTime?: string | null;
+}
+
+export interface CoursePaperMapping {
+  mid: number;
+  courseId: number;
+  courseName: string;
+  pid: number;
+  paperName: string;
+  time?: number | null;
+  orders?: number | null;
+  examDate?: string | null;
+  examTime?: string | null;
+}
+
+export interface StudentSummary {
+  studentId: number;
+  formNo: string;
+  rollNo: string;
+  serialNo: string;
+  candidateName: string;
+  fatherName: string;
+  dateOfBirth: string;
+  studentHomeNo: string;
+  courseEnrolled: string;
+  courseId?: number | null;
+  periodFromTo: string;
+  totalFee: string;
+  fvid?: number | null;
+  centerName?: string | null;
+  isShow: boolean;
+  isAdmit: boolean;
+  isProjectShow: boolean;
+  admissionDate?: string | null;
+}
+
+export interface StudentDetail {
+  studentId: number;
+  formNo: string;
+  rollNo: string;
+  serialNo: string;
+  candidateName: string;
+  fatherName: string;
+  motherName: string;
+  dateOfBirth: string;
+  gender: string;
+  religion: string;
+  category: string;
+  email: string;
+  permanentAddress: string;
+  postalAddress: string;
+  studentHomeNo: string;
+  fatherMob: string;
+  educationalQualification: string;
+  computerSkills: string;
+  highSchoolYear: string;
+  interYear: string;
+  courseId?: number | null;
+  courseEnrolled: string;
+  semester: string;
+  noOfMonths: string;
+  periodFromTo: string;
+  totalFee: string;
+  regFeePaid: string;
+  downPaymentPaid: string;
+  noOfInstallments: string;
+  monthlyInstallment: string;
+  remark: string;
+  stateId?: number | null;
+  cityId?: number | null;
+  villageId?: number | null;
+  fid?: number | null;
+  fcid?: number | null;
+  fvid?: number | null;
+  centerName?: string | null;
+  cityName?: string | null;
+  stateName?: string | null;
+  isShow: boolean;
+  isAdmit: boolean;
+  isProjectShow: boolean;
+  admissionDate?: string | null;
+}
+
+export interface CreateStudentResponse {
+  studentId: number;
+  formNo: string;
+  rollNo: string;
+  serialNo: string;
+  initialPassword: string;
+  isVerified: boolean;
+}

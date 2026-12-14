@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { PortalLayout } from './layouts/PortalLayout';
 import { PublicLayout } from './layouts/PublicLayout';
+import { CoursesAdminPage } from './pages/CoursesAdminPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EnquiriesPage } from './pages/EnquiriesPage';
 import { LoginPage } from './pages/LoginPage';
@@ -10,6 +11,8 @@ import { MetaTagsPage } from './pages/MetaTagsPage';
 import { PublicApplyPage } from './pages/PublicApplyPage';
 import { PublicHomePage } from './pages/PublicHomePage';
 import { PublicVerifyPage } from './pages/PublicVerifyPage';
+import { StudentPortalPage } from './pages/StudentPortalPage';
+import { StudentsPage } from './pages/StudentsPage';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
@@ -80,6 +83,30 @@ export const App: React.FC = () => (
           element={
             <ProtectedRoute>
               <MetaTagsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/courses-admin"
+          element={
+            <ProtectedRoute>
+              <CoursesAdminPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/students"
+          element={
+            <ProtectedRoute>
+              <StudentsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-profile"
+          element={
+            <ProtectedRoute>
+              <StudentPortalPage />
             </ProtectedRoute>
           }
         />

@@ -45,7 +45,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
               );
             })}
             <Link
-              to={user ? '/dashboard' : '/login'}
+              to={user ? (user.role === 'Student' || user.role === 'ExamCandidate' ? '/my-profile' : '/dashboard') : '/login'}
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
             >
               <LogIn className="h-3.5 w-3.5" />

@@ -31,7 +31,7 @@ export const LoginPage: React.FC = () => {
     setSubmitting(true);
     try {
       await login(portal, identifier, password, portal === 4 ? isCccPractice : false);
-      navigate('/dashboard', { replace: true });
+      navigate(portal === 3 || portal === 4 ? '/my-profile' : '/dashboard', { replace: true });
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||

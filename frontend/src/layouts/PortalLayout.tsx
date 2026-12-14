@@ -1,4 +1,4 @@
-import { Building2, Globe, GraduationCap, LayoutDashboard, LogOut, MessageSquare, ShieldCheck, Tags } from 'lucide-react';
+import { BookOpen, Building2, Globe, GraduationCap, LayoutDashboard, LogOut, MessageSquare, ShieldCheck, Tags, Users } from 'lucide-react';
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -7,14 +7,25 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
   const { user, logout } = useAuth();
   const location = useLocation();
   const isStaff = user?.role === 'Admin' || user?.role === 'ClientOperator';
+  const isCenterOrStaff = isStaff || user?.role === 'Franchisee';
+  const isStudent = user?.role === 'Student' || user?.role === 'ExamCandidate';
 
   const navItems = [
-    { to: '/dashboard', label: 'Dashboard & Geo', icon: LayoutDashboard, active: location.pathname === '/dashboard' || location.pathname === '/geo' },
+    ...(isCenterOrStaff
+      ? [
+          { to: '/dashboard', label: 'Dashboard & Geo', icon: LayoutDashboard, active: location.pathname === '/dashboard' || location.pathname === '/geo' },
+          { to: '/students', label: 'Students & Admissions', icon: Users, active: location.pathname === '/students' },
+          { to: '/courses-admin', label: 'Courses & Timetable', icon: BookOpen, active: location.pathname === '/courses-admin' },
+        ]
+      : []),
     ...(isStaff
       ? [
           { to: '/enquiries', label: 'Student Enquiries', icon: MessageSquare, active: location.pathname === '/enquiries' },
           { to: '/metatags', label: 'SEO MetaTags', icon: Tags, active: location.pathname === '/metatags' },
         ]
+      : []),
+    ...(isStudent
+      ? [{ to: '/my-profile', label: 'My Profile & I-Card', icon: GraduationCap, active: location.pathname === '/my-profile' }]
       : []),
     { to: '/', label: 'Public Portal', icon: Globe, active: false },
   ];
