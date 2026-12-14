@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Precious.Api.Middleware;
@@ -39,7 +40,7 @@ public sealed class ExceptionHandlingMiddleware
             };
             problem.Extensions["traceId"] = context.TraceIdentifier;
 
-            await context.Response.WriteAsJsonAsync(problem);
+            await context.Response.WriteAsync(JsonSerializer.Serialize(problem));
         }
     }
 }

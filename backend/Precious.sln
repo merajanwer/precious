@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Precious.Api", "src\Preciou
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Precious.UnitTests", "tests\Precious.UnitTests\Precious.UnitTests.csproj", "{9F6DE6B6-7BA0-4434-B377-F915E43F1FB0}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Precious.IntegrationTests", "tests\Precious.IntegrationTests\Precious.IntegrationTests.csproj", "{9F6F27D3-1361-4852-B919-4836AA97A315}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -83,6 +85,18 @@ Global
 		{9F6DE6B6-7BA0-4434-B377-F915E43F1FB0}.Release|x64.Build.0 = Release|Any CPU
 		{9F6DE6B6-7BA0-4434-B377-F915E43F1FB0}.Release|x86.ActiveCfg = Release|Any CPU
 		{9F6DE6B6-7BA0-4434-B377-F915E43F1FB0}.Release|x86.Build.0 = Release|Any CPU
+		{9F6F27D3-1361-4852-B919-4836AA97A315}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F6F27D3-1361-4852-B919-4836AA97A315}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F6F27D3-1361-4852-B919-4836AA97A315}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{9F6F27D3-1361-4852-B919-4836AA97A315}.Debug|x64.Build.0 = Debug|Any CPU
+		{9F6F27D3-1361-4852-B919-4836AA97A315}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{9F6F27D3-1361-4852-B919-4836AA97A315}.Debug|x86.Build.0 = Debug|Any CPU
+		{9F6F27D3-1361-4852-B919-4836AA97A315}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F6F27D3-1361-4852-B919-4836AA97A315}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9F6F27D3-1361-4852-B919-4836AA97A315}.Release|x64.ActiveCfg = Release|Any CPU
+		{9F6F27D3-1361-4852-B919-4836AA97A315}.Release|x64.Build.0 = Release|Any CPU
+		{9F6F27D3-1361-4852-B919-4836AA97A315}.Release|x86.ActiveCfg = Release|Any CPU
+		{9F6F27D3-1361-4852-B919-4836AA97A315}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
