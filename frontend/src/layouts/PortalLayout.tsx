@@ -1,4 +1,4 @@
-import { BookOpen, Building2, Globe, GraduationCap, LayoutDashboard, LogOut, MessageSquare, ShieldCheck, Tags, Users } from 'lucide-react';
+import { Award, BookOpen, Building2, FileCheck2, Globe, GraduationCap, HelpCircle, LayoutDashboard, LogOut, MessageSquare, MonitorPlay, ShieldCheck, Tags, Users } from 'lucide-react';
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -16,6 +16,9 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
           { to: '/dashboard', label: 'Dashboard & Geo', icon: LayoutDashboard, active: location.pathname === '/dashboard' || location.pathname === '/geo' },
           { to: '/students', label: 'Students & Admissions', icon: Users, active: location.pathname === '/students' },
           { to: '/courses-admin', label: 'Courses & Timetable', icon: BookOpen, active: location.pathname === '/courses-admin' },
+          { to: '/questions-admin', label: 'Question Bank', icon: HelpCircle, active: location.pathname === '/questions-admin' },
+          { to: '/exams-admin', label: 'Exams & Admit Cards', icon: FileCheck2, active: location.pathname === '/exams-admin' },
+          { to: '/results-admin', label: 'Results & Certificates', icon: Award, active: location.pathname === '/results-admin' },
         ]
       : []),
     ...(isStaff
@@ -25,8 +28,14 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
         ]
       : []),
     ...(isStudent
-      ? [{ to: '/my-profile', label: 'My Profile & I-Card', icon: GraduationCap, active: location.pathname === '/my-profile' }]
-      : []),
+      ? [
+          { to: '/my-profile', label: 'My Profile & I-Card', icon: GraduationCap, active: location.pathname === '/my-profile' },
+          { to: '/exams-admin', label: 'Exam Form & Admit Card', icon: FileCheck2, active: location.pathname === '/exams-admin' },
+          { to: '/online-exam', label: 'Online Examination', icon: MonitorPlay, active: location.pathname === '/online-exam' },
+        ]
+      : [
+          { to: '/online-exam', label: 'Online Exam Preview', icon: MonitorPlay, active: location.pathname === '/online-exam' },
+        ]),
     { to: '/', label: 'Public Portal', icon: Globe, active: false },
   ];
 

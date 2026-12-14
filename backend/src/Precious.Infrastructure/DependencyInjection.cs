@@ -21,6 +21,9 @@ public static class DependencyInjection
         services.AddScoped<IMetaTagRepository, MetaTagRepository>();
         services.AddScoped<ICourseRepository, CourseRepository>();
         services.AddScoped<IStudentRepository, StudentRepository>();
+        services.AddScoped<IQuestionBankRepository, QuestionBankRepository>();
+        services.AddScoped<IExamOperationsRepository, ExamOperationsRepository>();
+        services.AddScoped<IResultAndCertificateRepository, ResultAndCertificateRepository>();
 
         services.AddSingleton<IPasswordService, PasswordService>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
@@ -31,6 +34,9 @@ public static class DependencyInjection
         services.AddScoped<IMetaTagService, MetaTagService>();
         services.AddScoped<ICourseService, CourseService>();
         services.AddScoped<IStudentService, StudentService>();
+        services.AddScoped<IQuestionBankService, QuestionBankService>();
+        services.AddScoped<IExamOperationsService, ExamOperationsService>();
+        services.AddScoped<IResultAndCertificateService, ResultAndCertificateService>();
 
         return services;
     }

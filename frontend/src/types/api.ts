@@ -223,3 +223,148 @@ export interface CreateStudentResponse {
   initialPassword: string;
   isVerified: boolean;
 }
+
+export interface QuestionPaperItem {
+  questId: number;
+  question: string;
+  op1: string;
+  op2: string;
+  op3?: string | null;
+  op4?: string | null;
+  rightAns: string;
+  courseId?: number | null;
+  courseName?: string | null;
+  pid?: number | null;
+  paperName?: string | null;
+  paperOption: string;
+}
+
+export interface CandidateQuestion {
+  questId: number;
+  question: string;
+  op1: string;
+  op2: string;
+  op3?: string | null;
+  op4?: string | null;
+  paperOption: string;
+}
+
+export interface StartOnlineExamResponse {
+  paperId: number;
+  paperName: string;
+  durationMinutes: number;
+  questions: CandidateQuestion[];
+}
+
+export interface OnlineExamSubmissionResult {
+  paperId: number;
+  paperName: string;
+  candidateIdentifier: string;
+  totalQuestions: number;
+  score: number;
+  percentage: number;
+  status: string;
+}
+
+export interface OnlineResultSummary {
+  resultId: number;
+  rollNo: string;
+  paperId: number;
+  paperName: string;
+  marks: number;
+  status: string;
+  addedDate?: string | null;
+}
+
+export interface BatchSchedule {
+  batchId: number;
+  batch: string;
+  examCentreCode: string;
+  examCenterAddress: string;
+  reportingTime: string;
+  examDuration: string;
+  examStartDate?: string | null;
+  endDate?: string | null;
+  isActive: boolean;
+}
+
+export interface ExamFormItem {
+  examId: number;
+  studentId: number;
+  candidateName: string;
+  rollNo: string;
+  courseName: string;
+  nameOfExamApplyFor: string;
+  mediumOfExam: string;
+  examCentreFirstChoice: string;
+  examCentreSecondChoice: string;
+  modulesToAppearInExam: string;
+  feeDetails: string;
+  addedDate?: string | null;
+  isActive: boolean;
+}
+
+export interface AdmitCardItem {
+  eid: number;
+  studentId: number;
+  examDate?: string | null;
+  examTime?: string | null;
+  examCenter?: string | null;
+  candidateName?: string | null;
+  pid: number;
+  paperName?: string | null;
+  admitBatchWise?: number | null;
+  batchId?: number | null;
+}
+
+export interface ResultItem {
+  resultId: number;
+  studentId: number;
+  rollNo: string;
+  candidateName: string;
+  fatherName: string;
+  courseName: string;
+  periodFromTo: string;
+  maxTotal?: number | null;
+  publishFlag?: number | null;
+  total?: number | null;
+  percentage?: number | null;
+  divisions?: string | null;
+  dated?: string | null;
+  centerName?: string | null;
+  serialNo?: string | null;
+}
+
+export interface MarksheetPrint {
+  resultId: number;
+  studentId: number;
+  rollNo: string;
+  serialNo: string;
+  candidateName: string;
+  fatherName: string;
+  courseName: string;
+  periodFromTo: string;
+  noOfMonths: string;
+  centerName: string;
+  cityName: string;
+  dated?: string | null;
+  totalObtained: number;
+  totalMaximum: number;
+  percentage: number;
+  grade: string;
+  isPublished: boolean;
+  papers: { paperName: string; maximumMarks: number; obtainedMarks: number }[];
+}
+
+export interface CertificateRequestItem {
+  sid: number;
+  mobileNo: string;
+  candidateName: string;
+  fatherName: string;
+  dateOfBirth: string;
+  course: string;
+  certificateStatus: string;
+  certificateFeeStatus: string;
+  certificateDeliveryStatus: string;
+  certificateDeliveryDate: string;
+}

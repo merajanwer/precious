@@ -6,11 +6,15 @@ import { PublicLayout } from './layouts/PublicLayout';
 import { CoursesAdminPage } from './pages/CoursesAdminPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EnquiriesPage } from './pages/EnquiriesPage';
+import { ExamsAndAdmitPage } from './pages/ExamsAndAdmitPage';
 import { LoginPage } from './pages/LoginPage';
 import { MetaTagsPage } from './pages/MetaTagsPage';
+import { OnlineExamPage } from './pages/OnlineExamPage';
 import { PublicApplyPage } from './pages/PublicApplyPage';
 import { PublicHomePage } from './pages/PublicHomePage';
 import { PublicVerifyPage } from './pages/PublicVerifyPage';
+import { QuestionBankPage } from './pages/QuestionBankPage';
+import { ResultsAndCertificatesPage } from './pages/ResultsAndCertificatesPage';
 import { StudentPortalPage } from './pages/StudentPortalPage';
 import { StudentsPage } from './pages/StudentsPage';
 
@@ -107,6 +111,38 @@ export const App: React.FC = () => (
           element={
             <ProtectedRoute>
               <StudentPortalPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/questions-admin"
+          element={
+            <ProtectedRoute>
+              <QuestionBankPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/online-exam"
+          element={
+            <ProtectedRoute>
+              <OnlineExamPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/exams-admin"
+          element={
+            <ProtectedRoute>
+              <ExamsAndAdmitPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/results-admin"
+          element={
+            <ProtectedRoute>
+              <ResultsAndCertificatesPage />
             </ProtectedRoute>
           }
         />
