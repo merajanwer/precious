@@ -5,7 +5,7 @@ Source Analyzed: `C:\Users\ADMIN\Desktop\precious` (`204` `.aspx` pages, `7` `.m
 ## Phase Status
 
 - **Phase 1 (Completed)**: Repo scaffold, PostgreSQL schema (`database/001_schema_postgres.sql`), ASP.NET Core 8 Web API + Dapper + JWT Auth + BCrypt auto-upgrade (`AuthController`, `GeoController`, `HealthController`), React + Vite + TypeScript + Tailwind + Axios + TanStack `DataTable`, Linux VPS Nginx + systemd deployment templates, and unit tests.
-- **Phase 2 (Next)**: Public Portal, Enquiries (`Enquiry`, `stuenquire`), Student Online Admission (`register`, `StudentOnlineAdmission`), Public Status/Result/Admit/Hardware Verification (`CheckStatus`, `CheckHwStatus`, `AdmitCard`, `Marksheet`, `result`), and `MetaTags` SEO API.
+- **Phase 2 (Completed)**: Public Portal (`/`, `/verify`, `/apply`), Course Catalog (`/api/public/courses`), Enquiries & Follow-ups (`stuenquire`, `/api/enquiries`), Partner Applications (`/api/public/franchisee-applications`), Public Student Status/Result/Hardware Verification (`/api/public/verify-student`, `/api/public/results`, `/api/public/hardware-status/{id}`), and `MetaTags` SEO API (`/api/metatags`).
 - **Phase 3**: Student Lifecycle, Courses & Academics (`StudentRegistration`, `EditStudent`, `CreateCourse`, `CreateTimeTable`, `Attendance`, `StudentICard`, `student/*` portal).
 - **Phase 4**: Examinations, Online Exam Runner, Question Bank, Results, Marksheets & Certificates (`OnlineExam/*`, `questionPaper`, `CreatePaper`, `CreateResult`, `Certificate*`).
 - **Phase 5**: Fees, Accounting Vouchers, Franchisee Wallet & Payment Gateways (`FeeReceiptCollection`, `FeesPaymentPlaned`, `FeeFine`, `Wallet`, `AccountHead`, `ExpenceVoucher`, `debitvoucher`, PhonePe & Razorpay backend-verified callbacks via environment secrets).

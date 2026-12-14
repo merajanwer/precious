@@ -2,8 +2,14 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { PortalLayout } from './layouts/PortalLayout';
+import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardPage } from './pages/DashboardPage';
+import { EnquiriesPage } from './pages/EnquiriesPage';
 import { LoginPage } from './pages/LoginPage';
+import { MetaTagsPage } from './pages/MetaTagsPage';
+import { PublicApplyPage } from './pages/PublicApplyPage';
+import { PublicHomePage } from './pages/PublicHomePage';
+import { PublicVerifyPage } from './pages/PublicVerifyPage';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
@@ -20,9 +26,33 @@ export const App: React.FC = () => (
   <AuthProvider>
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
         <Route
           path="/"
+          element={
+            <PublicLayout>
+              <PublicHomePage />
+            </PublicLayout>
+          }
+        />
+        <Route
+          path="/verify"
+          element={
+            <PublicLayout>
+              <PublicVerifyPage />
+            </PublicLayout>
+          }
+        />
+        <Route
+          path="/apply"
+          element={
+            <PublicLayout>
+              <PublicApplyPage />
+            </PublicLayout>
+          }
+        />
+        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/dashboard"
           element={
             <ProtectedRoute>
               <DashboardPage />
@@ -34,6 +64,22 @@ export const App: React.FC = () => (
           element={
             <ProtectedRoute>
               <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/enquiries"
+          element={
+            <ProtectedRoute>
+              <EnquiriesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/metatags"
+          element={
+            <ProtectedRoute>
+              <MetaTagsPage />
             </ProtectedRoute>
           }
         />

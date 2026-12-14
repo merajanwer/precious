@@ -16,11 +16,17 @@ public static class DependencyInjection
         services.AddSingleton<IDbConnectionFactory, NpgsqlConnectionFactory>();
         services.AddScoped<IAuthRepository, AuthRepository>();
         services.AddScoped<IGeoRepository, GeoRepository>();
+        services.AddScoped<IPublicPortalRepository, PublicPortalRepository>();
+        services.AddScoped<IEnquiryRepository, EnquiryRepository>();
+        services.AddScoped<IMetaTagRepository, MetaTagRepository>();
 
         services.AddSingleton<IPasswordService, PasswordService>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IGeoService, GeoService>();
+        services.AddScoped<IPublicPortalService, PublicPortalService>();
+        services.AddScoped<IEnquiryService, EnquiryService>();
+        services.AddScoped<IMetaTagService, MetaTagService>();
 
         return services;
     }

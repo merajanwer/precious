@@ -1,4 +1,4 @@
-import { Building2, GraduationCap, LayoutDashboard, LogOut, MapPin, ShieldCheck } from 'lucide-react';
+import { Building2, Globe, GraduationCap, LayoutDashboard, LogOut, MessageSquare, ShieldCheck, Tags } from 'lucide-react';
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -6,10 +6,17 @@ import { useAuth } from '../auth/AuthContext';
 export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const isStaff = user?.role === 'Admin' || user?.role === 'ClientOperator';
 
   const navItems = [
-    { to: '/', label: 'Dashboard', icon: LayoutDashboard, active: location.pathname === '/' },
-    { to: '/geo', label: 'Geography Master', icon: MapPin, active: location.pathname === '/geo' },
+    { to: '/dashboard', label: 'Dashboard & Geo', icon: LayoutDashboard, active: location.pathname === '/dashboard' || location.pathname === '/geo' },
+    ...(isStaff
+      ? [
+          { to: '/enquiries', label: 'Student Enquiries', icon: MessageSquare, active: location.pathname === '/enquiries' },
+          { to: '/metatags', label: 'SEO MetaTags', icon: Tags, active: location.pathname === '/metatags' },
+        ]
+      : []),
+    { to: '/', label: 'Public Portal', icon: Globe, active: false },
   ];
 
   return (
