@@ -1,18 +1,33 @@
 import type { ColumnDef } from '@tanstack/react-table';
+import { isAxiosError } from 'axios';
 import { KeyRound, Plus, Trash2 } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { http } from '../api/http';
 import { useAuth } from '../auth/AuthContext';
 import { DataTable } from '../components/DataTable';
 import type { CityItem, StateItem, VillageItem } from '../types/api';
 
+async function getGeoList<T>(path: string, signal: AbortSignal): Promise<T[]> {
+  try {
+    return (await http.get<T[]>(path, { signal })).data;
+  } catch (error) {
+    if (signal.aborted || !isAxiosError(error) || (error.response && error.response.status < 500)) {
+      throw error;
+    }
+    return (await http.get<T[]>(path, { signal })).data;
+  }
+}
+
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
   const isAdmin = user?.role === 'Admin' || user?.role === 'ClientOperator';
 
-  const [states, setStates] = useState<StateItem[]>([]);
-  const [cities, setCities] = useState<CityItem[]>([]);
-  const [villages, setVillages] = useState<VillageItem[]>([]);
+  const [states, setStates] = useState<StateItem[] | null>(null);
+  const [cities, setCities] = useState<CityItem[] | null>(null);
+  const [villages, setVillages] = useState<VillageItem[] | null>(null);
+  const [geoLoading, setGeoLoading] = useState(true);
+  const [geoLoadFailed, setGeoLoadFailed] = useState(false);
+  const geoRequest = useRef<AbortController | null>(null);
   const [newState, setNewState] = useState('');
   const [newCity, setNewCity] = useState('');
   const [selectedStateId, setSelectedStateId] = useState<number>(0);
@@ -24,20 +39,35 @@ export const DashboardPage: React.FC = () => {
   const [newPassword, setNewPassword] = useState('');
 
   const loadGeo = useCallback(async () => {
-    const [sRes, cRes, vRes] = await Promise.all([
-      http.get<StateItem[]>('/geo/states'),
-      http.get<CityItem[]>('/geo/cities'),
-      http.get<VillageItem[]>('/geo/villages'),
+    geoRequest.current?.abort();
+    const request = new AbortController();
+    geoRequest.current = request;
+    setGeoLoading(true);
+    setGeoLoadFailed(false);
+
+    const results = await Promise.allSettled([
+      getGeoList<StateItem>('/geo/states', request.signal).then((rows) => {
+        if (request.signal.aborted) return;
+        setStates(rows);
+        setSelectedStateId((id) => (rows.some((row) => row.id === id) ? id : rows[0]?.id ?? 0));
+      }),
+      getGeoList<CityItem>('/geo/cities', request.signal).then((rows) => {
+        if (request.signal.aborted) return;
+        setCities(rows);
+        setSelectedCityId((id) => (rows.some((row) => row.cid === id) ? id : rows[0]?.cid ?? 0));
+      }),
+      getGeoList<VillageItem>('/geo/villages', request.signal).then((rows) => {
+        if (!request.signal.aborted) setVillages(rows);
+      }),
     ]);
-    setStates(sRes.data);
-    setCities(cRes.data);
-    setVillages(vRes.data);
-    if (sRes.data.length > 0 && selectedStateId === 0) setSelectedStateId(sRes.data[0].id);
-    if (cRes.data.length > 0 && selectedCityId === 0) setSelectedCityId(cRes.data[0].cid);
-  }, [selectedCityId, selectedStateId]);
+    if (request.signal.aborted) return;
+    setGeoLoadFailed(results.some((result) => result.status === 'rejected'));
+    setGeoLoading(false);
+  }, []);
 
   useEffect(() => {
-    loadGeo().catch(() => setStatusMsg('Failed to load geography data. Check API connection.'));
+    void loadGeo();
+    return () => geoRequest.current?.abort();
   }, [loadGeo]);
 
   const handleAddState = async (e: React.FormEvent) => {
@@ -117,17 +147,30 @@ export const DashboardPage: React.FC = () => {
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="text-xs font-medium text-slate-500">States Configured</div>
-          <div className="mt-1 text-2xl font-bold text-slate-900">{states.length}</div>
+          <div className="mt-1 text-2xl font-bold text-slate-900">{states?.length ?? '—'}</div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="text-xs font-medium text-slate-500">Cities / Districts</div>
-          <div className="mt-1 text-2xl font-bold text-slate-900">{cities.length}</div>
+          <div className="mt-1 text-2xl font-bold text-slate-900">{cities?.length ?? '—'}</div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="text-xs font-medium text-slate-500">Villages / Centers</div>
-          <div className="mt-1 text-2xl font-bold text-slate-900">{villages.length}</div>
+          <div className="mt-1 text-2xl font-bold text-slate-900">{villages?.length ?? '—'}</div>
         </div>
       </div>
+
+      {geoLoading && (
+        <p role="status" className="text-sm text-slate-600">Loading geography data…</p>
+      )}
+
+      {geoLoadFailed && (
+        <div role="alert" className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
+          Some geography data could not be loaded.
+          <button type="button" onClick={() => void loadGeo()} className="font-semibold underline">
+            Retry
+          </button>
+        </div>
+      )}
 
       {statusMsg && (
         <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm text-blue-800">{statusMsg}</div>
@@ -159,7 +202,7 @@ export const DashboardPage: React.FC = () => {
                 onChange={(e) => setSelectedStateId(Number(e.target.value))}
                 className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
               >
-                {states.map((s) => (
+                {states?.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.stateName}
                   </option>
@@ -188,7 +231,7 @@ export const DashboardPage: React.FC = () => {
                 onChange={(e) => setSelectedCityId(Number(e.target.value))}
                 className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
               >
-                {cities.map((c) => (
+                {cities?.map((c) => (
                   <option key={c.cid} value={c.cid}>
                     {c.cityName} ({c.stateName})
                   </option>
@@ -215,7 +258,9 @@ export const DashboardPage: React.FC = () => {
         <h2 className="mb-3 text-base font-semibold text-slate-800">
           Centers & Geography Directory (TanStack Table replacing legacy GridView)
         </h2>
-        <DataTable data={villages} columns={villageColumns} searchPlaceholder="Filter by center, city, or state..." />
+        {villages && (
+          <DataTable data={villages} columns={villageColumns} searchPlaceholder="Filter by center, city, or state..." />
+        )}
       </div>
 
       <form onSubmit={handleChangePassword} className="max-w-lg rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
