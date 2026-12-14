@@ -450,3 +450,105 @@ export interface WalletLedgerEntry {
   isActive: boolean;
   addedDate?: string | null;
 }
+
+export interface StockBookItem {
+  id: number;
+  bookName: string;
+  description1: string;
+  balance: number;
+  fid?: number | null;
+  isActive: boolean;
+}
+
+export interface StockIssueItem {
+  id: number;
+  date1?: string | null;
+  studentId?: number | null;
+  studentName?: string | null;
+  issuedQty: number;
+  remarkIfAny: string;
+  bookName?: string | null;
+}
+
+export interface StockReceiveItem {
+  id: number;
+  date1?: string | null;
+  receivedQty: number;
+  remarkAny: string;
+  bookName?: string | null;
+}
+
+export interface EmployeeItem {
+  id: number;
+  employeeNumber: string;
+  employeeName: string;
+  fathersName: string;
+  contactNumber: string;
+  emailId: string;
+  designation: string;
+  salaryPerMonth: string;
+  jobType: string;
+  isActive: boolean;
+}
+
+export interface EmployeeSalaryItem {
+  id: number;
+  employeeId: number;
+  employeeName?: string | null;
+  basicSalary: number;
+  grossPay: number;
+  paymentMode: string;
+  remark: string;
+  addedDate?: string | null;
+}
+
+export interface TelecallingItem {
+  id: number;
+  candidateName: string;
+  qualification: string;
+  courseOffered: string;
+  contactNo: string;
+  callingDate1?: string | null;
+  response1?: string | null;
+  counslerRemark?: string | null;
+}
+
+export interface SeminarItem {
+  seminarId: number;
+  seminarDate: string;
+  schoolName: string;
+  candidateName: string;
+  contactNo: string;
+  interestedIn: string;
+  remark: string;
+}
+
+export interface LearnWithEarnItem {
+  id: number;
+  employeeId: string;
+  nameOfCandidate: string;
+  mobileNumber: string;
+  emailId: string;
+  state: string;
+  remarks: string;
+}
+
+export interface PlacementItem {
+  id: number;
+  studentId?: number | null;
+  candidateName?: string | null;
+  rollNo?: string | null;
+  companyName: string;
+  workedInPost: string;
+  salaryAnnum: number;
+  remarkIfAny: string;
+}
+
+export interface ComplainQueryItem {
+  id: number;
+  complainQueryName: string;
+  complainType: string;
+  addedDate?: string | null;
+  studentName?: string | null;
+  franchiseName?: string | null;
+}

@@ -1,4 +1,4 @@
-import { Award, BookOpen, Building2, FileCheck2, Globe, GraduationCap, HelpCircle, IndianRupee, LayoutDashboard, LogOut, MessageSquare, MonitorPlay, ShieldCheck, Tags, Users, Wallet } from 'lucide-react';
+import { Award, BookCopy, BookOpen, Building2, FileCheck2, Globe, GraduationCap, HelpCircle, IndianRupee, LayoutDashboard, LogOut, MessageSquare, MonitorPlay, PhoneCall, ShieldCheck, Tags, UserCheck, Users, Wallet, Wrench } from 'lucide-react';
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -21,11 +21,15 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
           { to: '/results-admin', label: 'Results & Certificates', icon: Award, active: location.pathname === '/results-admin' },
           { to: '/fees-admin', label: 'Fees & Vouchers', icon: IndianRupee, active: location.pathname === '/fees-admin' },
           { to: '/wallet-admin', label: 'Franchisee & Wallet', icon: Wallet, active: location.pathname === '/wallet-admin' },
+          { to: '/stock-admin', label: 'Stock Inventory', icon: BookCopy, active: location.pathname === '/stock-admin' },
+          { to: '/hr-admin', label: 'HR & Payroll', icon: UserCheck, active: location.pathname === '/hr-admin' },
+          { to: '/support-admin', label: 'Hardware & Placements', icon: Wrench, active: location.pathname === '/support-admin' },
         ]
       : []),
     ...(isStaff
       ? [
           { to: '/enquiries', label: 'Student Enquiries', icon: MessageSquare, active: location.pathname === '/enquiries' },
+          { to: '/crm-admin', label: 'Telecalling & Seminars', icon: PhoneCall, active: location.pathname === '/crm-admin' },
           { to: '/metatags', label: 'SEO MetaTags', icon: Tags, active: location.pathname === '/metatags' },
         ]
       : []),
@@ -34,6 +38,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
           { to: '/my-profile', label: 'My Profile & I-Card', icon: GraduationCap, active: location.pathname === '/my-profile' },
           { to: '/exams-admin', label: 'Exam Form & Admit Card', icon: FileCheck2, active: location.pathname === '/exams-admin' },
           { to: '/online-exam', label: 'Online Examination', icon: MonitorPlay, active: location.pathname === '/online-exam' },
+          { to: '/support-admin', label: 'Complaints & Support', icon: Wrench, active: location.pathname === '/support-admin' },
         ]
       : [
           { to: '/online-exam', label: 'Online Exam Preview', icon: MonitorPlay, active: location.pathname === '/online-exam' },

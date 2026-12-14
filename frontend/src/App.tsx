@@ -4,11 +4,14 @@ import { AuthProvider, useAuth } from './auth/AuthContext';
 import { PortalLayout } from './layouts/PortalLayout';
 import { PublicLayout } from './layouts/PublicLayout';
 import { CoursesAdminPage } from './pages/CoursesAdminPage';
+import { CrmAndSeminarsPage } from './pages/CrmAndSeminarsPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { EmployeesAndPayrollPage } from './pages/EmployeesAndPayrollPage';
 import { EnquiriesPage } from './pages/EnquiriesPage';
 import { ExamsAndAdmitPage } from './pages/ExamsAndAdmitPage';
 import { FeesAndVouchersPage } from './pages/FeesAndVouchersPage';
 import { FranchiseeAndWalletPage } from './pages/FranchiseeAndWalletPage';
+import { HardwarePlacementSupportPage } from './pages/HardwarePlacementSupportPage';
 import { LoginPage } from './pages/LoginPage';
 import { MetaTagsPage } from './pages/MetaTagsPage';
 import { OnlineExamPage } from './pages/OnlineExamPage';
@@ -17,6 +20,7 @@ import { PublicHomePage } from './pages/PublicHomePage';
 import { PublicVerifyPage } from './pages/PublicVerifyPage';
 import { QuestionBankPage } from './pages/QuestionBankPage';
 import { ResultsAndCertificatesPage } from './pages/ResultsAndCertificatesPage';
+import { StockManagementPage } from './pages/StockManagementPage';
 import { StudentPortalPage } from './pages/StudentPortalPage';
 import { StudentsPage } from './pages/StudentsPage';
 
@@ -161,6 +165,38 @@ export const App: React.FC = () => (
           element={
             <ProtectedRoute>
               <FranchiseeAndWalletPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/stock-admin"
+          element={
+            <ProtectedRoute>
+              <StockManagementPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/hr-admin"
+          element={
+            <ProtectedRoute>
+              <EmployeesAndPayrollPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/crm-admin"
+          element={
+            <ProtectedRoute>
+              <CrmAndSeminarsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/support-admin"
+          element={
+            <ProtectedRoute>
+              <HardwarePlacementSupportPage />
             </ProtectedRoute>
           }
         />

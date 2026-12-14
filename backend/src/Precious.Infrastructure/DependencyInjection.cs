@@ -26,6 +26,10 @@ public static class DependencyInjection
         services.AddScoped<IResultAndCertificateRepository, ResultAndCertificateRepository>();
         services.AddScoped<IFeeAndVoucherRepository, FeeAndVoucherRepository>();
         services.AddScoped<IFranchiseeWalletRepository, FranchiseeWalletRepository>();
+        services.AddScoped<IStockRepository, StockRepository>();
+        services.AddScoped<IHrPayrollRepository, HrPayrollRepository>();
+        services.AddScoped<ICrmRepository, CrmRepository>();
+        services.AddScoped<ISupportRepository, SupportRepository>();
 
         services.AddSingleton<IPasswordService, PasswordService>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
@@ -42,6 +46,10 @@ public static class DependencyInjection
         services.AddScoped<IResultAndCertificateService, ResultAndCertificateService>();
         services.AddScoped<IFeeAndVoucherService, FeeAndVoucherService>();
         services.AddScoped<IFranchiseeWalletService, FranchiseeWalletService>();
+        services.AddScoped<IStockService, StockService>();
+        services.AddScoped<IHrPayrollService, HrPayrollService>();
+        services.AddScoped<ICrmService, CrmService>();
+        services.AddScoped<ISupportService, SupportService>();
 
         return services;
     }
