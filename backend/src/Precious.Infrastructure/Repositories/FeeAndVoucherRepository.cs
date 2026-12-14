@@ -18,7 +18,7 @@ public sealed class FeeAndVoucherRepository : IFeeAndVoucherRepository
     {
         const string sql = """
             SELECT account_id AS AccountId, COALESCE(name, '') AS Name, fid AS Fid
-            FROM dbprecious.accounthead
+            FROM accounthead
             WHERE (@Fid IS NULL OR fid = @Fid OR fid IS NULL)
             ORDER BY account_id DESC;
             """;
@@ -31,7 +31,7 @@ public sealed class FeeAndVoucherRepository : IFeeAndVoucherRepository
     public async Task<long> CreateAccountHeadAsync(string name, int? fid, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.accounthead (name, fid)
+            INSERT INTO accounthead (name, fid)
             VALUES (@Name, @Fid)
             RETURNING account_id;
             """;
@@ -53,8 +53,8 @@ public sealed class FeeAndVoucherRepository : IFeeAndVoucherRepository
                 e.fid AS Fid,
                 e.accountheadid AS AccountHeadId,
                 a.name AS AccountHeadName
-            FROM dbprecious.expencevoucher e
-            LEFT JOIN dbprecious.accounthead a ON a.account_id = e.accountheadid
+            FROM expencevoucher e
+            LEFT JOIN accounthead a ON a.account_id = e.accountheadid
             WHERE (@Fid IS NULL OR e.fid = @Fid)
             ORDER BY e.voucherno DESC;
             """;
@@ -67,7 +67,7 @@ public sealed class FeeAndVoucherRepository : IFeeAndVoucherRepository
     public async Task<long> CreateExpenseVoucherAsync(CreateExpenseVoucherRequest request, int? fid, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.expencevoucher (date1, paidrs, payby, rsinword, narratin, fid, accountheadid)
+            INSERT INTO expencevoucher (date1, paidrs, payby, rsinword, narratin, fid, accountheadid)
             VALUES (COALESCE(@Date1, NOW()), @PaidRs, @PayBy, @RsInword, @Narration, @Fid, @AccountHeadId)
             RETURNING voucherno;
             """;
@@ -95,8 +95,8 @@ public sealed class FeeAndVoucherRepository : IFeeAndVoucherRepository
                 COALESCE(s.rollno, '') AS RollNo,
                 COALESCE(p.feeinstallment, '') AS FeeInstallment,
                 p.feedate AS FeeDate
-            FROM dbprecious.feespaymentplaned p
-            INNER JOIN dbprecious.student_form s ON s.studentid = p.studentid
+            FROM feespaymentplaned p
+            INNER JOIN student_form s ON s.studentid = p.studentid
             WHERE (@CenterVillageId IS NULL OR s.fvid = @CenterVillageId)
               AND (@StudentId IS NULL OR p.studentid = @StudentId)
             ORDER BY p.feedate ASC, p.ffpid DESC;
@@ -111,7 +111,7 @@ public sealed class FeeAndVoucherRepository : IFeeAndVoucherRepository
     public async Task<long> CreateFeePlanAsync(CreateFeePlanRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.feespaymentplaned (studentid, feeinstallment, feedate)
+            INSERT INTO feespaymentplaned (studentid, feeinstallment, feedate)
             VALUES (@StudentId, @FeeInstallment, @FeeDate)
             RETURNING ffpid;
             """;
@@ -143,9 +143,9 @@ public sealed class FeeAndVoucherRepository : IFeeAndVoucherRepository
                 COALESCE(r.saletax, 0) AS SaleTax,
                 COALESCE(r.grandtotal, 0) AS GrandTotal,
                 COALESCE(r.remark, '') AS Remark
-            FROM dbprecious.feereceiptcollection r
-            INNER JOIN dbprecious.student_form s ON s.studentid = r.studentid
-            LEFT JOIN dbprecious.course c ON c.courseid = s.courseid
+            FROM feereceiptcollection r
+            INNER JOIN student_form s ON s.studentid = r.studentid
+            LEFT JOIN course c ON c.courseid = s.courseid
             WHERE (@CenterVillageId IS NULL OR s.fvid = @CenterVillageId)
               AND (@StudentId IS NULL OR r.studentid = @StudentId)
             ORDER BY r.feereceiptid DESC;
@@ -160,7 +160,7 @@ public sealed class FeeAndVoucherRepository : IFeeAndVoucherRepository
     public async Task<long> CreateFeeReceiptAsync(CreateFeeReceiptRequest request, long total, decimal grandTotal, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.feereceiptcollection (
+            INSERT INTO feereceiptcollection (
                 cash_cheque, date1, feesmonth, admissionregfee, cautiondeposit,
                 lumpsumfee, downpayment, installmentno, othermaterial, latefee,
                 total, amountrs, saletax, grandtotal, remark, studentid

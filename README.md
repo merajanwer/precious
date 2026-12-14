@@ -15,3 +15,23 @@ Complete migration of the legacy `.NET Framework 4.0` ASP.NET WebForms + SQL Ser
 5. **Fees, Accounting & Wallet (Phase 5)**: Fee Collection with live Due & monthly Rs.50/day fine calculation, Printable Fee Receipts, Installment Plans, Account Heads & Expense Vouchers, Franchisee Ledger & Wallet Recharge/Deduction, environment-configured Razorpay HMAC & PhonePe SHA-256 verification.
 6. **Inventory, HR, CRM & Support (Phase 6)**: Stock Book / Receive / Issue with negative-balance guard, Employee Registration & Payroll Gross Pay calculation, Telecalling, Seminars, LWES (`EarnPC` code generation), Hardware Service Tickets, Placements, and Complaints/Job Queries.
 7. **Verification & Production Rollout (Phase 7)**: Route-level code splitting, ASP.NET Core integration & RBAC security tests, SQL Server-to-PostgreSQL migration scripts, and Linux VPS Nginx deployment automation.
+
+## Deploy to Render
+
+Use a single Render **Web Service** with the **Docker** runtime. Leave **Root Directory** blank, set **Dockerfile Path** to `./Dockerfile` and **Docker Build Context Directory** to `.`, and leave **Docker Command** blank. The Dockerfile builds `frontend/` with `npm ci` and `npm run build`, publishes the .NET API, and starts Kestrel on `0.0.0.0` using Render's `PORT`. Set **Health Check Path** to `/`.
+
+Set these environment variables on the web service.
+
+| Variable | Value |
+| --- | --- |
+| `ASPNETCORE_ENVIRONMENT` | `Production` |
+| `Jwt__SigningKey` | A private random signing key of at least 32 bytes |
+| `ConnectionStrings__DefaultConnection` | Your Supabase **Session pooler** connection in Npgsql format, using the host and username shown in Supabase's Connect dialog |
+
+For the imported Supabase tables in `public`, use this connection string format and replace the placeholders in Render.
+
+```text
+Host=<session-pooler-host>;Port=5432;Database=postgres;Username=<pooler-user>;Password=<database-password>;SSL Mode=Require;Search Path=public
+```
+
+The React app calls `/api` on the same origin. The frontend and API use the same Render URL, including when a browser opens a React route directly. Deployment does not run database migration or seed scripts.

@@ -29,7 +29,7 @@ public sealed class AuthRepository : IAuthRepository
                 sid AS Sid,
                 cid AS Cid,
                 vid AS Vid
-            FROM dbprecious.franch
+            FROM franch
             WHERE LOWER(username) = LOWER(@Username)
             LIMIT 1;
             """;
@@ -55,7 +55,7 @@ public sealed class AuthRepository : IAuthRepository
                 sid AS Sid,
                 cid AS Cid,
                 vid AS Vid
-            FROM dbprecious.franch
+            FROM franch
             WHERE id = @Id
             LIMIT 1;
             """;
@@ -68,7 +68,7 @@ public sealed class AuthRepository : IAuthRepository
     public async Task UpdateFranchPasswordHashAsync(int id, string passwordHash, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            UPDATE dbprecious.franch
+            UPDATE franch
             SET password_hash = @PasswordHash,
                 password = NULL
             WHERE id = @Id;
@@ -93,7 +93,7 @@ public sealed class AuthRepository : IAuthRepository
                 fvid AS Fvid,
                 courseid AS CourseId,
                 course_enrolled AS CourseEnrolled
-            FROM dbprecious.student_form
+            FROM student_form
             WHERE LOWER(rollno) = LOWER(@Identifier)
                OR LOWER(candidate_name) = LOWER(@Identifier)
             ORDER BY studentid DESC
@@ -120,7 +120,7 @@ public sealed class AuthRepository : IAuthRepository
                 fvid AS Fvid,
                 courseid AS CourseId,
                 course_enrolled AS CourseEnrolled
-            FROM dbprecious.student_form
+            FROM student_form
             WHERE studentid = @StudentId
             LIMIT 1;
             """;
@@ -133,7 +133,7 @@ public sealed class AuthRepository : IAuthRepository
     public async Task UpdateStudentPasswordHashAsync(long studentId, string passwordHash, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            UPDATE dbprecious.student_form
+            UPDATE student_form
             SET password_hash = @PasswordHash,
                 delevery = NULL
             WHERE studentid = @StudentId;
@@ -154,7 +154,7 @@ public sealed class AuthRepository : IAuthRepository
                 password AS LegacyPassword,
                 password_hash AS PasswordHash,
                 COALESCE(isactive, FALSE) AS IsActive
-            FROM dbprecious.studentcccpractice
+            FROM studentcccpractice
             WHERE LOWER(email) = LOWER(@Email)
             ORDER BY id DESC
             LIMIT 1;
@@ -168,7 +168,7 @@ public sealed class AuthRepository : IAuthRepository
     public async Task UpdateCccCandidatePasswordHashAsync(int id, string passwordHash, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            UPDATE dbprecious.studentcccpractice
+            UPDATE studentcccpractice
             SET password_hash = @PasswordHash,
                 password = NULL
             WHERE id = @Id;

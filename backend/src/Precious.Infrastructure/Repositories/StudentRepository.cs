@@ -36,9 +36,9 @@ public sealed class StudentRepository : IStudentRepository
                 COALESCE(s.isadmit, FALSE) AS IsAdmit,
                 COALESCE(s.isprojectshow, FALSE) AS IsProjectShow,
                 s.admistiondate AS AdmissionDate
-            FROM dbprecious.student_form s
-            LEFT JOIN dbprecious.course c ON c.courseid = s.courseid
-            LEFT JOIN dbprecious.village v ON v.vid = s.fvid
+            FROM student_form s
+            LEFT JOIN course c ON c.courseid = s.courseid
+            LEFT JOIN village v ON v.vid = s.fvid
             WHERE (@CenterVillageId IS NULL OR s.fvid = @CenterVillageId)
               AND (@CourseId IS NULL OR s.courseid = @CourseId)
               AND (@IsVerified IS NULL OR COALESCE(s.isshow, FALSE) = @IsVerified)
@@ -109,11 +109,11 @@ public sealed class StudentRepository : IStudentRepository
                 COALESCE(s.isadmit, FALSE) AS IsAdmit,
                 COALESCE(s.isprojectshow, FALSE) AS IsProjectShow,
                 s.admistiondate AS AdmissionDate
-            FROM dbprecious.student_form s
-            LEFT JOIN dbprecious.course c ON c.courseid = s.courseid
-            LEFT JOIN dbprecious.village v ON v.vid = s.fvid
-            LEFT JOIN dbprecious.city ct ON ct.cid = s.fcid
-            LEFT JOIN dbprecious.state st ON st.id = s.fid
+            FROM student_form s
+            LEFT JOIN course c ON c.courseid = s.courseid
+            LEFT JOIN village v ON v.vid = s.fvid
+            LEFT JOIN city ct ON ct.cid = s.fcid
+            LEFT JOIN state st ON st.id = s.fid
             WHERE s.studentid = @StudentId
             LIMIT 1;
             """;
@@ -125,7 +125,7 @@ public sealed class StudentRepository : IStudentRepository
 
     public async Task<long> GetNextStudentSequenceAsync(CancellationToken cancellationToken = default)
     {
-        const string sql = "SELECT COALESCE(MAX(studentid), 0) + 1 FROM dbprecious.student_form;";
+        const string sql = "SELECT COALESCE(MAX(studentid), 0) + 1 FROM student_form;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteScalarAsync<long>(new CommandDefinition(sql, cancellationToken: cancellationToken));
     }
@@ -141,7 +141,7 @@ public sealed class StudentRepository : IStudentRepository
         CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.student_form (
+            INSERT INTO student_form (
                 form_no, candidate_name, father_name, mother_name, date_of_birth,
                 gender, religion, category, email, permanent_address, postel_address,
                 student_home_no, father_mob, educational_qualification, computer_skills,
@@ -209,7 +209,7 @@ public sealed class StudentRepository : IStudentRepository
     public async Task<bool> UpdateStudentAsync(long studentId, UpsertStudentRequest request, string courseName, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            UPDATE dbprecious.student_form
+            UPDATE student_form
             SET candidate_name = UPPER(@CandidateName),
                 father_name = UPPER(@FatherName),
                 mother_name = UPPER(@MotherName),
@@ -289,14 +289,14 @@ public sealed class StudentRepository : IStudentRepository
 
     public async Task<bool> SetVerificationStatusAsync(long studentId, bool isShow, CancellationToken cancellationToken = default)
     {
-        const string sql = "UPDATE dbprecious.student_form SET isshow = @IsShow WHERE studentid = @StudentId;";
+        const string sql = "UPDATE student_form SET isshow = @IsShow WHERE studentid = @StudentId;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteAsync(new CommandDefinition(sql, new { StudentId = studentId, IsShow = isShow }, cancellationToken: cancellationToken)) > 0;
     }
 
     public async Task<bool> DeleteStudentAsync(long studentId, CancellationToken cancellationToken = default)
     {
-        const string sql = "DELETE FROM dbprecious.student_form WHERE studentid = @StudentId;";
+        const string sql = "DELETE FROM student_form WHERE studentid = @StudentId;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteAsync(new CommandDefinition(sql, new { StudentId = studentId }, cancellationToken: cancellationToken)) > 0;
     }

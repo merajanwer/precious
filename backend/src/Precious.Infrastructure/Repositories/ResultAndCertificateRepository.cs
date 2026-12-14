@@ -39,10 +39,10 @@ public sealed class ResultAndCertificateRepository : IResultAndCertificateReposi
                 s.serialno AS SerialNo,
                 s.noofmonths AS NoOfMonths,
                 COALESCE(s.isprojectshow, FALSE) AS IsProjectShow
-            FROM dbprecious.result r
-            INNER JOIN dbprecious.student_form s ON s.studentid = r.studentid
-            LEFT JOIN dbprecious.village v ON v.vid = s.fvid
-            LEFT JOIN dbprecious.city ct ON ct.cid = s.fcid
+            FROM result r
+            INNER JOIN student_form s ON s.studentid = r.studentid
+            LEFT JOIN village v ON v.vid = s.fvid
+            LEFT JOIN city ct ON ct.cid = s.fcid
             WHERE (@CenterVillageId IS NULL OR s.fvid = @CenterVillageId)
             ORDER BY r.resultid DESC;
             """;
@@ -78,10 +78,10 @@ public sealed class ResultAndCertificateRepository : IResultAndCertificateReposi
                 s.serialno AS SerialNo,
                 s.noofmonths AS NoOfMonths,
                 COALESCE(s.isprojectshow, FALSE) AS IsProjectShow
-            FROM dbprecious.result r
-            INNER JOIN dbprecious.student_form s ON s.studentid = r.studentid
-            LEFT JOIN dbprecious.village v ON v.vid = s.fvid
-            LEFT JOIN dbprecious.city ct ON ct.cid = s.fcid
+            FROM result r
+            INNER JOIN student_form s ON s.studentid = r.studentid
+            LEFT JOIN village v ON v.vid = s.fvid
+            LEFT JOIN city ct ON ct.cid = s.fcid
             WHERE r.studentid = @StudentId
             ORDER BY r.resultid DESC
             LIMIT 1;
@@ -111,11 +111,11 @@ public sealed class ResultAndCertificateRepository : IResultAndCertificateReposi
         using var tx = conn.BeginTransaction();
 
         await conn.ExecuteAsync(
-            new CommandDefinition("DELETE FROM dbprecious.result WHERE studentid = @StudentId;",
+            new CommandDefinition("DELETE FROM result WHERE studentid = @StudentId;",
                 new { StudentId = studentId }, tx, cancellationToken: cancellationToken));
 
         var resultId = await conn.ExecuteScalarAsync<long>(new CommandDefinition("""
-            INSERT INTO dbprecious.result (
+            INSERT INTO result (
                 studentid, rollno, coursename, m1, m2, dated, total, percentage, divisions,
                 totalobtainmarks, totalmaximummarks, totalcoursename
             )
@@ -146,7 +146,7 @@ public sealed class ResultAndCertificateRepository : IResultAndCertificateReposi
 
     public async Task<bool> SetPublishStatusAsync(long resultId, bool isPublished, CancellationToken cancellationToken = default)
     {
-        const string sql = "UPDATE dbprecious.result SET m2 = @PublishFlag WHERE resultid = @ResultId;";
+        const string sql = "UPDATE result SET m2 = @PublishFlag WHERE resultid = @ResultId;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteAsync(new CommandDefinition(sql, new { ResultId = resultId, PublishFlag = isPublished ? 1 : 0 }, cancellationToken: cancellationToken)) > 0;
     }
@@ -167,7 +167,7 @@ public sealed class ResultAndCertificateRepository : IResultAndCertificateReposi
                 COALESCE(certificate_fee_status, 'Pending') AS CertificateFeeStatus,
                 COALESCE(certificate_delivery_status, 'Pending') AS CertificateDeliveryStatus,
                 COALESCE(certificate_delivery_date, '') AS CertificateDeliveryDate
-            FROM dbprecious.certificaterequestform
+            FROM certificaterequestform
             ORDER BY sid DESC;
             """;
 
@@ -179,7 +179,7 @@ public sealed class ResultAndCertificateRepository : IResultAndCertificateReposi
     public async Task<long> CreateCertificateRequestAsync(CreateCertificateRequestDto request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.certificaterequestform (
+            INSERT INTO certificaterequestform (
                 mobile_no_home_or_student, father_mob, condidate_name, father_name,
                 date_of_birth, course, admission_date, certificate_status,
                 certificate_fee_status, certificate_delivery_status, certificate_delivery_date
@@ -198,7 +198,7 @@ public sealed class ResultAndCertificateRepository : IResultAndCertificateReposi
     public async Task<bool> UpdateCertificateStatusAsync(long sid, string certificateStatus, string feeStatus, string deliveryStatus, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            UPDATE dbprecious.certificaterequestform
+            UPDATE certificaterequestform
             SET certificate_status = @CertificateStatus,
                 certificate_fee_status = @FeeStatus,
                 certificate_delivery_status = @DeliveryStatus,

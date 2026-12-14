@@ -34,7 +34,7 @@ public sealed class EnquiryRepository : IEnquiryRepository
                 date2 AS Date2,
                 follow3 AS Follow3,
                 date3 AS Date3
-            FROM dbprecious.stuenquire
+            FROM stuenquire
             WHERE (@Search IS NULL
                 OR candidatename ILIKE '%' || @Search || '%'
                 OR contact ILIKE '%' || @Search || '%'
@@ -51,7 +51,7 @@ public sealed class EnquiryRepository : IEnquiryRepository
     public async Task<int> CreateEnquiryAsync(CreatePublicEnquiryRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.stuenquire (
+            INSERT INTO stuenquire (
                 candidatename, dateenquire, fulladdress, contact,
                 qualification, parentoccupa, course, media, remark
             )
@@ -69,7 +69,7 @@ public sealed class EnquiryRepository : IEnquiryRepository
     public async Task<bool> UpdateFollowUpsAsync(int sid, UpdateEnquiryFollowUpRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            UPDATE dbprecious.stuenquire
+            UPDATE stuenquire
             SET follow1 = @Follow1,
                 date1 = @Date1,
                 follow2 = @Follow2,
@@ -120,7 +120,7 @@ public sealed class MetaTagRepository : IMetaTagRepository
                 COALESCE(robots, '') AS Robots,
                 COALESCE(google_site_verification, '') AS GoogleSiteVerification,
                 COALESCE(msvalidate, '') AS MsValidate
-            FROM dbprecious.metatags
+            FROM metatags
             WHERE LOWER(page) = LOWER(@Page)
             LIMIT 1;
             """;
@@ -144,7 +144,7 @@ public sealed class MetaTagRepository : IMetaTagRepository
                 COALESCE(robots, '') AS Robots,
                 COALESCE(google_site_verification, '') AS GoogleSiteVerification,
                 COALESCE(msvalidate, '') AS MsValidate
-            FROM dbprecious.metatags
+            FROM metatags
             ORDER BY id DESC;
             """;
 
@@ -156,7 +156,7 @@ public sealed class MetaTagRepository : IMetaTagRepository
     public async Task<int> CreateAsync(UpsertMetaTagRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.metatags (
+            INSERT INTO metatags (
                 page, title, descriptions, keywords, author, copyright, robots, google_site_verification, msvalidate
             )
             VALUES (
@@ -172,7 +172,7 @@ public sealed class MetaTagRepository : IMetaTagRepository
     public async Task<bool> UpdateAsync(int id, UpsertMetaTagRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            UPDATE dbprecious.metatags
+            UPDATE metatags
             SET page = @Page,
                 title = @Title,
                 descriptions = @Descriptions,
@@ -207,7 +207,7 @@ public sealed class MetaTagRepository : IMetaTagRepository
 
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
-        const string sql = "DELETE FROM dbprecious.metatags WHERE id = @Id;";
+        const string sql = "DELETE FROM metatags WHERE id = @Id;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteAsync(new CommandDefinition(sql, new { Id = id }, cancellationToken: cancellationToken)) > 0;
     }

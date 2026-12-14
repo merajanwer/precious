@@ -29,7 +29,7 @@ public sealed class ExamOperationsRepository : IExamOperationsRepository
                 COALESCE(isactive, FALSE) AS IsActive,
                 franchid AS FranchId,
                 enddate AS EndDate
-            FROM dbprecious.batchschedule
+            FROM batchschedule
             ORDER BY batchid DESC;
             """;
 
@@ -41,7 +41,7 @@ public sealed class ExamOperationsRepository : IExamOperationsRepository
     public async Task<int> CreateBatchAsync(UpsertBatchScheduleRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.batchschedule (
+            INSERT INTO batchschedule (
                 batch, examcentrecode, examcenteraddress, reportingtime, examduratiom,
                 examstartdate, enddate, isactive
             )
@@ -58,7 +58,7 @@ public sealed class ExamOperationsRepository : IExamOperationsRepository
 
     public async Task<bool> ToggleBatchActiveAsync(int batchId, bool isActive, CancellationToken cancellationToken = default)
     {
-        const string sql = "UPDATE dbprecious.batchschedule SET isactive = @IsActive WHERE batchid = @BatchId;";
+        const string sql = "UPDATE batchschedule SET isactive = @IsActive WHERE batchid = @BatchId;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteAsync(new CommandDefinition(sql, new { BatchId = batchId, IsActive = isActive }, cancellationToken: cancellationToken)) > 0;
     }
@@ -73,7 +73,7 @@ public sealed class ExamOperationsRepository : IExamOperationsRepository
                 COALESCE(examformprocessingfees, 0) AS ExamFormProcessingFees,
                 COALESCE(latefeesfine, 0) AS LateFeesFine,
                 addeddate AS AddedDate
-            FROM dbprecious.examfeemodulewise
+            FROM examfeemodulewise
             WHERE COALESCE(isdeleted, FALSE) = FALSE
             ORDER BY id DESC
             LIMIT 1;
@@ -100,8 +100,8 @@ public sealed class ExamOperationsRepository : IExamOperationsRepository
                 COALESCE(e.feedetails, '') AS FeeDetails,
                 e.addeddate AS AddedDate,
                 COALESCE(e.isactive, TRUE) AS IsActive
-            FROM dbprecious.examform e
-            LEFT JOIN dbprecious.student_form s ON s.studentid = e.studentid
+            FROM examform e
+            LEFT JOIN student_form s ON s.studentid = e.studentid
             WHERE (@StudentId IS NULL OR e.studentid = @StudentId)
             ORDER BY e.examid DESC;
             """;
@@ -114,7 +114,7 @@ public sealed class ExamOperationsRepository : IExamOperationsRepository
     public async Task<int> CreateExamFormAsync(long studentId, CreateExamFormRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.examform (
+            INSERT INTO examform (
                 studentid, nameofexamapplyfor, mediumofexam, examcentrefirstchoice,
                 examcentresecondchoice, modulestoappearinexam, feedetails, addeddate, isactive
             )
@@ -154,8 +154,8 @@ public sealed class ExamOperationsRepository : IExamOperationsRepository
                 a.admitbatchwise AS AdmitBatchWise,
                 a.batchid AS BatchId,
                 a.addeddate AS AddedDate
-            FROM dbprecious.admitcard a
-            LEFT JOIN dbprecious.paper p ON p.pid = a.pid
+            FROM admitcard a
+            LEFT JOIN paper p ON p.pid = a.pid
             WHERE a.stuid = @StudentId
             ORDER BY a.eid ASC;
             """;
@@ -171,13 +171,13 @@ public sealed class ExamOperationsRepository : IExamOperationsRepository
         using var tx = conn.BeginTransaction();
 
         var nextBatchNo = await conn.ExecuteScalarAsync<int>(
-            new CommandDefinition("SELECT COALESCE(MAX(admitbatchwise), 0) + 1 FROM dbprecious.admitcard WHERE stuid = @StudentId;",
+            new CommandDefinition("SELECT COALESCE(MAX(admitbatchwise), 0) + 1 FROM admitcard WHERE stuid = @StudentId;",
                 new { request.StudentId }, tx, cancellationToken: cancellationToken));
 
         foreach (var pid in request.PaperIds.Distinct())
         {
             await conn.ExecuteAsync(new CommandDefinition("""
-                INSERT INTO dbprecious.admitcard (
+                INSERT INTO admitcard (
                     stuid, examdate, examtime, examcenter, candidatename, pid, isexam, admitbatchwise, batchid, addeddate
                 )
                 VALUES (
@@ -196,7 +196,7 @@ public sealed class ExamOperationsRepository : IExamOperationsRepository
         }
 
         await conn.ExecuteAsync(new CommandDefinition(
-            "UPDATE dbprecious.student_form SET isadmit = TRUE WHERE studentid = @StudentId;",
+            "UPDATE student_form SET isadmit = TRUE WHERE studentid = @StudentId;",
             new { request.StudentId }, tx, cancellationToken: cancellationToken));
 
         tx.Commit();

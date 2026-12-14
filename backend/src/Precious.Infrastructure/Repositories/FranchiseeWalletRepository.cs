@@ -36,10 +36,10 @@ public sealed class FranchiseeWalletRepository : IFranchiseeWalletRepository
                     FROM public.deduct_result_amount_for_franchisee w
                     WHERE w.franchiseeid = f.id
                 ), 0) AS WalletBalance
-            FROM dbprecious.franch f
-            LEFT JOIN dbprecious.village v ON v.vid = f.vid
-            LEFT JOIN dbprecious.city c ON c.cid = f.cid
-            LEFT JOIN dbprecious.state s ON s.id = f.sid
+            FROM franch f
+            LEFT JOIN village v ON v.vid = f.vid
+            LEFT JOIN city c ON c.cid = f.cid
+            LEFT JOIN state s ON s.id = f.sid
             ORDER BY f.id DESC;
             """;
 
@@ -50,7 +50,7 @@ public sealed class FranchiseeWalletRepository : IFranchiseeWalletRepository
 
     public async Task<bool> SetFranchiseeStatusAsync(int franchiseeId, bool isActive, CancellationToken cancellationToken = default)
     {
-        const string sql = "UPDATE dbprecious.franch SET isactive = @IsActive WHERE id = @FranchiseeId;";
+        const string sql = "UPDATE franch SET isactive = @IsActive WHERE id = @FranchiseeId;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteAsync(new CommandDefinition(sql, new { FranchiseeId = franchiseeId, IsActive = isActive }, cancellationToken: cancellationToken)) > 0;
     }
@@ -140,8 +140,8 @@ public sealed class FranchiseeWalletRepository : IFranchiseeWalletRepository
                 COALESCE(w.isactive, FALSE) AS IsActive,
                 w.addeddate AS AddedDate
             FROM public.deduct_result_amount_for_franchisee w
-            LEFT JOIN dbprecious.franch f ON f.id = w.franchiseeid
-            LEFT JOIN dbprecious.student_form s ON s.studentid = w.studentid
+            LEFT JOIN franch f ON f.id = w.franchiseeid
+            LEFT JOIN student_form s ON s.studentid = w.studentid
             WHERE (@FranchiseeId IS NULL OR w.franchiseeid = @FranchiseeId)
             ORDER BY w.id DESC;
             """;

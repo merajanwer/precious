@@ -17,7 +17,13 @@ public sealed class NpgsqlConnectionFactory : IDbConnectionFactory
             throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
         }
 
-        _connectionString = NormalizeConnectionString(raw);
+        var connectionString = ParseConnectionString(raw);
+        if (string.IsNullOrWhiteSpace(connectionString.SearchPath))
+        {
+            connectionString.SearchPath = "dbprecious,public";
+        }
+
+        _connectionString = connectionString.ConnectionString;
     }
 
     public async Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default)
@@ -27,17 +33,17 @@ public sealed class NpgsqlConnectionFactory : IDbConnectionFactory
         return connection;
     }
 
-    private static string NormalizeConnectionString(string raw)
+    private static NpgsqlConnectionStringBuilder ParseConnectionString(string raw)
     {
         if (!raw.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) &&
             !raw.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
         {
-            return raw;
+            return new NpgsqlConnectionStringBuilder(raw);
         }
 
         var uri = new Uri(raw);
         var userInfo = uri.UserInfo.Split(':', 2);
-        var builder = new NpgsqlConnectionStringBuilder
+        return new NpgsqlConnectionStringBuilder
         {
             Host = uri.Host,
             Port = uri.IsDefaultPort ? 5432 : uri.Port,
@@ -45,6 +51,5 @@ public sealed class NpgsqlConnectionFactory : IDbConnectionFactory
             Username = userInfo.Length > 0 ? Uri.UnescapeDataString(userInfo[0]) : string.Empty,
             Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty
         };
-        return builder.ConnectionString;
     }
 }

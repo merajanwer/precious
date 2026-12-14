@@ -17,7 +17,7 @@ public sealed class GeoRepository : IGeoRepository
     {
         const string sql = """
             SELECT id AS Id, COALESCE(state, '') AS State
-            FROM dbprecious.state
+            FROM state
             WHERE (@Search IS NULL OR state ILIKE '%' || @Search || '%')
             ORDER BY state ASC, id ASC;
             """;
@@ -31,7 +31,7 @@ public sealed class GeoRepository : IGeoRepository
     public async Task<int> CreateStateAsync(string stateName, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.state (state)
+            INSERT INTO state (state)
             VALUES (@StateName)
             RETURNING id;
             """;
@@ -43,7 +43,7 @@ public sealed class GeoRepository : IGeoRepository
 
     public async Task<bool> DeleteStateAsync(int id, CancellationToken cancellationToken = default)
     {
-        const string sql = "DELETE FROM dbprecious.state WHERE id = @Id;";
+        const string sql = "DELETE FROM state WHERE id = @Id;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteAsync(new CommandDefinition(sql, new { Id = id }, cancellationToken: cancellationToken)) > 0;
     }
@@ -56,8 +56,8 @@ public sealed class GeoRepository : IGeoRepository
                 COALESCE(c.cityname, '') AS CityName,
                 COALESCE(c.id, 0) AS StateId,
                 COALESCE(s.state, '') AS StateName
-            FROM dbprecious.city c
-            LEFT JOIN dbprecious.state s ON s.id = c.id
+            FROM city c
+            LEFT JOIN state s ON s.id = c.id
             WHERE (@StateId IS NULL OR c.id = @StateId)
               AND (@Search IS NULL OR c.cityname ILIKE '%' || @Search || '%' OR s.state ILIKE '%' || @Search || '%')
             ORDER BY c.cityname ASC, c.cid ASC;
@@ -72,7 +72,7 @@ public sealed class GeoRepository : IGeoRepository
     public async Task<int> CreateCityAsync(string cityName, int stateId, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.city (cityname, id)
+            INSERT INTO city (cityname, id)
             VALUES (@CityName, @StateId)
             RETURNING cid;
             """;
@@ -84,7 +84,7 @@ public sealed class GeoRepository : IGeoRepository
 
     public async Task<bool> DeleteCityAsync(int cid, CancellationToken cancellationToken = default)
     {
-        const string sql = "DELETE FROM dbprecious.city WHERE cid = @Cid;";
+        const string sql = "DELETE FROM city WHERE cid = @Cid;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteAsync(new CommandDefinition(sql, new { Cid = cid }, cancellationToken: cancellationToken)) > 0;
     }
@@ -99,9 +99,9 @@ public sealed class GeoRepository : IGeoRepository
                 COALESCE(c.cityname, '') AS CityName,
                 COALESCE(c.id, 0) AS StateId,
                 COALESCE(s.state, '') AS StateName
-            FROM dbprecious.village v
-            LEFT JOIN dbprecious.city c ON c.cid = v.cid
-            LEFT JOIN dbprecious.state s ON s.id = c.id
+            FROM village v
+            LEFT JOIN city c ON c.cid = v.cid
+            LEFT JOIN state s ON s.id = c.id
             WHERE (@CityId IS NULL OR v.cid = @CityId)
               AND (@Search IS NULL OR v.villagename ILIKE '%' || @Search || '%' OR c.cityname ILIKE '%' || @Search || '%')
             ORDER BY v.villagename ASC, v.vid ASC;
@@ -116,7 +116,7 @@ public sealed class GeoRepository : IGeoRepository
     public async Task<int> CreateVillageAsync(string villageName, int cityId, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.village (villagename, cid)
+            INSERT INTO village (villagename, cid)
             VALUES (@VillageName, @CityId)
             RETURNING vid;
             """;
@@ -128,7 +128,7 @@ public sealed class GeoRepository : IGeoRepository
 
     public async Task<bool> DeleteVillageAsync(int vid, CancellationToken cancellationToken = default)
     {
-        const string sql = "DELETE FROM dbprecious.village WHERE vid = @Vid;";
+        const string sql = "DELETE FROM village WHERE vid = @Vid;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteAsync(new CommandDefinition(sql, new { Vid = vid }, cancellationToken: cancellationToken)) > 0;
     }

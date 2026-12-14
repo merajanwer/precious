@@ -30,7 +30,7 @@ public sealed class CrmRepository : ICrmRepository
                 callingdate3 AS CallingDate3,
                 response3 AS Response3,
                 counslerremark AS CounslerRemark
-            FROM dbprecious.tellecalling
+            FROM tellecalling
             ORDER BY id DESC;
             """;
 
@@ -42,7 +42,7 @@ public sealed class CrmRepository : ICrmRepository
     public async Task<int> CreateTelecallingAsync(UpsertTelecallingRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.tellecalling (
+            INSERT INTO tellecalling (
                 candidatename, qualification, courseoffered, contactno,
                 callingdate1, response1, callingdate2, response2, callingdate3, response3, counslerremark
             )
@@ -60,7 +60,7 @@ public sealed class CrmRepository : ICrmRepository
     public async Task<bool> UpdateTelecallingAsync(int id, UpsertTelecallingRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            UPDATE dbprecious.tellecalling
+            UPDATE tellecalling
             SET candidatename = @CandidateName,
                 qualification = @Qualification,
                 courseoffered = @CourseOffered,
@@ -105,7 +105,7 @@ public sealed class CrmRepository : ICrmRepository
                 COALESCE(qualification, '') AS Qualification,
                 COALESCE(interestedin, '') AS InterestedIn,
                 COALESCE(remark, '') AS Remark
-            FROM dbprecious.seminar
+            FROM seminar
             ORDER BY seminarid DESC;
             """;
 
@@ -117,7 +117,7 @@ public sealed class CrmRepository : ICrmRepository
     public async Task<long> CreateSeminarAsync(CreateSeminarRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.seminar (seminardate, schoolname, candidatename, contactno, qualification, interestedin, remark)
+            INSERT INTO seminar (seminardate, schoolname, candidatename, contactno, qualification, interestedin, remark)
             VALUES (@SeminarDate, @SchoolName, @CandidateName, @ContactNo, @Qualification, @InterestedIn, @Remark)
             RETURNING seminarid;
             """;
@@ -139,7 +139,7 @@ public sealed class CrmRepository : ICrmRepository
                 COALESCE(state, '') AS State,
                 dateofjoining AS DateOfJoining,
                 COALESCE(remarks, '') AS Remarks
-            FROM dbprecious.learnwithearn
+            FROM learnwithearn
             WHERE COALESCE(isdeleted, FALSE) = FALSE
             ORDER BY id DESC;
             """;
@@ -151,7 +151,7 @@ public sealed class CrmRepository : ICrmRepository
 
     public async Task<int> GetNextLwesSequenceAsync(CancellationToken cancellationToken = default)
     {
-        const string sql = "SELECT COALESCE(MAX(id), 0) + 1 FROM dbprecious.learnwithearn;";
+        const string sql = "SELECT COALESCE(MAX(id), 0) + 1 FROM learnwithearn;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteScalarAsync<int>(new CommandDefinition(sql, cancellationToken: cancellationToken));
     }
@@ -159,7 +159,7 @@ public sealed class CrmRepository : ICrmRepository
     public async Task<int> CreateLwesAsync(CreateLwesRequest request, string employeeCode, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.learnwithearn (
+            INSERT INTO learnwithearn (
                 employeeid, nameofcandidate, fathersname, mobilenumber, emailid, state,
                 dateofjoining, addeddate, isdeleted, remarks
             )
@@ -202,7 +202,7 @@ public sealed class SupportRepository : ISupportRepository
                 amountcharged AS AmountCharged, amountreceived AS AmountReceived,
                 dueamount AS DueAmount, productstatus AS ProductStatus,
                 warrantystatus AS WarrantyStatus, deliverydate AS DeliveryDate, remark AS Remark
-            FROM dbprecious.hardwareservice
+            FROM hardwareservice
             ORDER BY id DESC;
             """;
 
@@ -214,7 +214,7 @@ public sealed class SupportRepository : ISupportRepository
     public async Task<int> CreateHardwareTicketAsync(CreateHardwareTicketRequest request, decimal dueAmount, string hid, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.hardwareservice (
+            INSERT INTO hardwareservice (
                 date, hid, customername, mobileno, productitemname, problem,
                 amountcharged, amountreceived, dueamount, productstatus, warrantystatus, remark
             )
@@ -245,7 +245,7 @@ public sealed class SupportRepository : ISupportRepository
     public async Task<bool> UpdateHardwareStatusAsync(int id, string productStatus, decimal amountReceived, decimal dueAmount, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            UPDATE dbprecious.hardwareservice
+            UPDATE hardwareservice
             SET productstatus = @ProductStatus,
                 amountreceived = @AmountReceived,
                 dueamount = @DueAmount
@@ -276,8 +276,8 @@ public sealed class SupportRepository : ISupportRepository
                 COALESCE(p.salaryannum, 0) AS SalaryAnnum,
                 COALESCE(p.remarkifany, '') AS RemarkIfAny,
                 COALESCE(p.isactive, FALSE) AS IsActive
-            FROM dbprecious.placement p
-            LEFT JOIN dbprecious.student_form s ON s.studentid = p.studentid
+            FROM placement p
+            LEFT JOIN student_form s ON s.studentid = p.studentid
             WHERE (@CenterVillageId IS NULL OR s.fvid = @CenterVillageId)
             ORDER BY p.id DESC;
             """;
@@ -290,7 +290,7 @@ public sealed class SupportRepository : ISupportRepository
     public async Task<int> CreatePlacementAsync(CreatePlacementRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.placement (studentid, dateofjoining, companyname, workedinpost, salaryannum, remarkifany, isactive, addeddate)
+            INSERT INTO placement (studentid, dateofjoining, companyname, workedinpost, salaryannum, remarkifany, isactive, addeddate)
             VALUES (@StudentId, COALESCE(@DateOfJoining, NOW()), @CompanyName, @WorkedInPost, @SalaryAnnum, @RemarkIfAny, TRUE, NOW())
             RETURNING id;
             """;
@@ -301,7 +301,7 @@ public sealed class SupportRepository : ISupportRepository
 
     public async Task<bool> DeletePlacementAsync(int id, CancellationToken cancellationToken = default)
     {
-        const string sql = "DELETE FROM dbprecious.placement WHERE id = @Id;";
+        const string sql = "DELETE FROM placement WHERE id = @Id;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteAsync(new CommandDefinition(sql, new { Id = id }, cancellationToken: cancellationToken)) > 0;
     }
@@ -320,8 +320,8 @@ public sealed class SupportRepository : ISupportRepository
                 c.franchiseeid AS FranchiseeId,
                 f.franchisename AS FranchiseName
             FROM public.complain_query_job c
-            LEFT JOIN dbprecious.student_form s ON s.studentid = c.studentid
-            LEFT JOIN dbprecious.franch f ON f.id = c.franchiseeid
+            LEFT JOIN student_form s ON s.studentid = c.studentid
+            LEFT JOIN franch f ON f.id = c.franchiseeid
             WHERE COALESCE(c.isdeleted, FALSE) = FALSE
               AND (@FranchiseeId IS NULL OR c.franchiseeid = @FranchiseeId)
               AND (@StudentId IS NULL OR c.studentid = @StudentId)

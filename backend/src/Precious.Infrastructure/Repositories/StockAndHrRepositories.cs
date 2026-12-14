@@ -25,7 +25,7 @@ public sealed class StockRepository : IStockRepository
                 fid AS Fid,
                 addeddate AS AddedDate,
                 COALESCE(isactive, TRUE) AS IsActive
-            FROM dbprecious.stockbook
+            FROM stockbook
             WHERE (@Fid IS NULL OR fid = @Fid OR fid IS NULL)
             ORDER BY id DESC;
             """;
@@ -40,7 +40,7 @@ public sealed class StockRepository : IStockRepository
         const string sql = """
             SELECT id AS Id, COALESCE(bookname, '') AS BookName, COALESCE(description1, '') AS Description1,
                    COALESCE(balance, 0) AS Balance, fid AS Fid, addeddate AS AddedDate, COALESCE(isactive, TRUE) AS IsActive
-            FROM dbprecious.stockbook
+            FROM stockbook
             WHERE id = @Id
             LIMIT 1;
             """;
@@ -52,7 +52,7 @@ public sealed class StockRepository : IStockRepository
     public async Task<int> CreateBookAsync(CreateStockBookRequest request, int? fid, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.stockbook (bookname, description1, balance, fid, addeddate, isactive)
+            INSERT INTO stockbook (bookname, description1, balance, fid, addeddate, isactive)
             VALUES (@BookName, @Description1, @InitialBalance, @Fid, NOW(), TRUE)
             RETURNING id;
             """;
@@ -73,8 +73,8 @@ public sealed class StockRepository : IStockRepository
             SELECT r.id AS Id, r.date1 AS Date1, COALESCE(r.receivedqty, 0) AS ReceivedQty,
                    COALESCE(r.remarkany, '') AS RemarkAny, r.fid AS Fid, COALESCE(r.bid, 0) AS Bid,
                    b.bookname AS BookName
-            FROM dbprecious.stockreceive r
-            LEFT JOIN dbprecious.stockbook b ON b.id = r.bid
+            FROM stockreceive r
+            LEFT JOIN stockbook b ON b.id = r.bid
             WHERE (@Fid IS NULL OR r.fid = @Fid)
             ORDER BY r.id DESC;
             """;
@@ -90,9 +90,9 @@ public sealed class StockRepository : IStockRepository
             SELECT i.id AS Id, i.date1 AS Date1, i.stuid AS StudentId, s.candidate_name AS StudentName,
                    COALESCE(i.issuedqty, 0) AS IssuedQty, COALESCE(i.remarkifany, '') AS RemarkIfAny,
                    i.fid AS Fid, COALESCE(i.bid, 0) AS Bid, b.bookname AS BookName
-            FROM dbprecious.stockissue i
-            LEFT JOIN dbprecious.stockbook b ON b.id = i.bid
-            LEFT JOIN dbprecious.student_form s ON s.studentid = i.stuid
+            FROM stockissue i
+            LEFT JOIN stockbook b ON b.id = i.bid
+            LEFT JOIN student_form s ON s.studentid = i.stuid
             WHERE (@Fid IS NULL OR i.fid = @Fid)
             ORDER BY i.id DESC;
             """;
@@ -108,13 +108,13 @@ public sealed class StockRepository : IStockRepository
         using var tx = conn.BeginTransaction();
 
         var receiveId = await conn.ExecuteScalarAsync<long>(new CommandDefinition("""
-            INSERT INTO dbprecious.stockreceive (date1, receivedqty, remarkany, fid, bid)
+            INSERT INTO stockreceive (date1, receivedqty, remarkany, fid, bid)
             VALUES (NOW(), @ReceivedQty, @RemarkAny, @Fid, @BookId)
             RETURNING id;
             """, new { request.ReceivedQty, request.RemarkAny, Fid = fid, request.BookId }, tx, cancellationToken: cancellationToken));
 
         await conn.ExecuteAsync(new CommandDefinition("""
-            UPDATE dbprecious.stockbook
+            UPDATE stockbook
             SET balance = COALESCE(balance, 0) + @ReceivedQty
             WHERE id = @BookId;
             """, new { request.ReceivedQty, request.BookId }, tx, cancellationToken: cancellationToken));
@@ -129,13 +129,13 @@ public sealed class StockRepository : IStockRepository
         using var tx = conn.BeginTransaction();
 
         var issueId = await conn.ExecuteScalarAsync<int>(new CommandDefinition("""
-            INSERT INTO dbprecious.stockissue (date1, studentid, stuid, issuedqty, remarkifany, fid, bid)
+            INSERT INTO stockissue (date1, studentid, stuid, issuedqty, remarkifany, fid, bid)
             VALUES (NOW(), @StudentId, @StudentId, @IssuedQty, @RemarkIfAny, @Fid, @BookId)
             RETURNING id;
             """, new { request.StudentId, request.IssuedQty, request.RemarkIfAny, Fid = fid, request.BookId }, tx, cancellationToken: cancellationToken));
 
         await conn.ExecuteAsync(new CommandDefinition("""
-            UPDATE dbprecious.stockbook
+            UPDATE stockbook
             SET balance = COALESCE(balance, 0) - @IssuedQty
             WHERE id = @BookId;
             """, new { request.IssuedQty, request.BookId }, tx, cancellationToken: cancellationToken));
@@ -172,7 +172,7 @@ public sealed class HrPayrollRepository : IHrPayrollRepository
                 dateofjoining AS DateOfJoining,
                 COALESCE(isactive, FALSE) AS IsActive,
                 vid AS Vid
-            FROM dbprecious.employeeregistration
+            FROM employeeregistration
             WHERE (@CenterVillageId IS NULL OR vid = @CenterVillageId)
             ORDER BY id DESC;
             """;
@@ -185,7 +185,7 @@ public sealed class HrPayrollRepository : IHrPayrollRepository
     public async Task<long> CreateEmployeeAsync(UpsertEmployeeRequest request, int? vid, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.employeeregistration (
+            INSERT INTO employeeregistration (
                 employeenumber, employeename, fathersname, dateofbirth, completeaddress,
                 contactnumber, emailid, designation, salarypermonth, jobtype,
                 dateofjoining, isactive, addeddate, vid
@@ -220,7 +220,7 @@ public sealed class HrPayrollRepository : IHrPayrollRepository
     public async Task<bool> UpdateEmployeeAsync(long id, UpsertEmployeeRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            UPDATE dbprecious.employeeregistration
+            UPDATE employeeregistration
             SET employeenumber = @EmployeeNumber,
                 employeename = @EmployeeName,
                 fathersname = @FathersName,
@@ -275,8 +275,8 @@ public sealed class HrPayrollRepository : IHrPayrollRepository
                 COALESCE(s.paymentmode, '') AS PaymentMode,
                 COALESCE(s.remark, '') AS Remark,
                 s.addeddate AS AddedDate
-            FROM dbprecious.employeesalary s
-            INNER JOIN dbprecious.employeeregistration e ON e.id = s.fid
+            FROM employeesalary s
+            INNER JOIN employeeregistration e ON e.id = s.fid
             WHERE COALESCE(s.isdeleted, FALSE) = FALSE
               AND (@CenterVillageId IS NULL OR e.vid = @CenterVillageId)
             ORDER BY s.id DESC;
@@ -290,7 +290,7 @@ public sealed class HrPayrollRepository : IHrPayrollRepository
     public async Task<int> PaySalaryAsync(PayEmployeeSalaryRequest request, long grossPay, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.employeesalary (
+            INSERT INTO employeesalary (
                 basicsalary, hra, da, ta, abscut, bonuspay, conveyanceallowance,
                 medicalallowance, pfdeduction, foodingallowance, tax, grosspay,
                 fid, addeddate, isdeleted, paymentmode, remark

@@ -102,6 +102,34 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseResponseCompression();
+var frontendIndex = app.Environment.WebRootFileProvider.GetFileInfo("index.html");
+if (frontendIndex.Exists)
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+    app.UseStatusCodePages(async statusContext =>
+    {
+        var context = statusContext.HttpContext;
+        var request = context.Request;
+        if (context.Response.StatusCode != StatusCodes.Status404NotFound ||
+            (!HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method)) ||
+            request.Path.StartsWithSegments("/api") ||
+            request.Path.StartsWithSegments("/assets") ||
+            Path.HasExtension(request.Path.Value))
+        {
+            return;
+        }
+
+        context.Response.StatusCode = StatusCodes.Status200OK;
+        context.Response.ContentType = "text/html; charset=utf-8";
+        context.Response.ContentLength = frontendIndex.Length;
+        if (!HttpMethods.IsHead(request.Method))
+        {
+            await context.Response.SendFileAsync(frontendIndex, context.RequestAborted);
+        }
+    });
+}
+
 app.UseCors("PreciousCors");
 app.UseRateLimiter();
 app.UseAuthentication();

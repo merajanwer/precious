@@ -24,7 +24,7 @@ public sealed class PublicPortalRepository : IPublicPortalRepository
                 price AS Price,
                 semester AS Semester,
                 noofmonths AS NoOfMonths
-            FROM dbprecious.course
+            FROM course
             WHERE (@Search IS NULL OR coursename ILIKE '%' || @Search || '%' OR coursefullname ILIKE '%' || @Search || '%')
             ORDER BY coursename ASC, courseid ASC;
             """;
@@ -51,8 +51,8 @@ public sealed class PublicPortalRepository : IPublicPortalRepository
                 COALESCE(s.isshow, FALSE) AS IsShow,
                 COALESCE(s.isadmit, FALSE) AS IsAdmit,
                 COALESCE(s.isprojectshow, FALSE) AS IsProjectShow
-            FROM dbprecious.student_form s
-            LEFT JOIN dbprecious.course c ON c.courseid = s.courseid
+            FROM student_form s
+            LEFT JOIN course c ON c.courseid = s.courseid
             WHERE LOWER(s.rollno) = LOWER(@RollNo)
             LIMIT 1;
             """;
@@ -78,8 +78,8 @@ public sealed class PublicPortalRepository : IPublicPortalRepository
                 COALESCE(s.isshow, FALSE) AS IsShow,
                 COALESCE(s.isadmit, FALSE) AS IsAdmit,
                 COALESCE(s.isprojectshow, FALSE) AS IsProjectShow
-            FROM dbprecious.student_form s
-            LEFT JOIN dbprecious.course c ON c.courseid = s.courseid
+            FROM student_form s
+            LEFT JOIN course c ON c.courseid = s.courseid
             WHERE LOWER(s.candidate_name) = LOWER(@CandidateName)
               AND s.date_of_birth = @DateOfBirth
             ORDER BY s.studentid DESC
@@ -107,8 +107,8 @@ public sealed class PublicPortalRepository : IPublicPortalRepository
                 COALESCE(s.isshow, FALSE) AS IsShow,
                 COALESCE(s.isadmit, FALSE) AS IsAdmit,
                 COALESCE(s.isprojectshow, FALSE) AS IsProjectShow
-            FROM dbprecious.student_form s
-            LEFT JOIN dbprecious.course c ON c.courseid = s.courseid
+            FROM student_form s
+            LEFT JOIN course c ON c.courseid = s.courseid
             WHERE s.studentid = @StudentId
             LIMIT 1;
             """;
@@ -134,8 +134,8 @@ public sealed class PublicPortalRepository : IPublicPortalRepository
                 r.divisions AS Divisions,
                 r.m2 AS PublishFlag,
                 COALESCE(s.isprojectshow, FALSE) AS IsProjectShow
-            FROM dbprecious.result r
-            LEFT JOIN dbprecious.student_form s ON s.studentid = r.studentid
+            FROM result r
+            LEFT JOIN student_form s ON s.studentid = r.studentid
             WHERE LOWER(COALESCE(r.rollno, s.rollno)) = LOWER(@RollNo)
             ORDER BY r.resultid DESC
             LIMIT 1;
@@ -163,7 +163,7 @@ public sealed class PublicPortalRepository : IPublicPortalRepository
                 warrantystatus AS WarrantyStatus,
                 deliverydate AS DeliveryDate,
                 remark AS Remark
-            FROM dbprecious.hardwareservice
+            FROM hardwareservice
             WHERE id = @Id
             LIMIT 1;
             """;
@@ -176,7 +176,7 @@ public sealed class PublicPortalRepository : IPublicPortalRepository
     public async Task<int> CreateFranchiseeApplicationAsync(CreateFranchiseeApplicationRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.franch (
+            INSERT INTO franch (
                 franchisename, institutename, mobileno, alternatemobile, fathername,
                 address, homeaddress, sid, cid, vid,
                 lastqualification, technicalqualification,

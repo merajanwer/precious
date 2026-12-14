@@ -24,7 +24,7 @@ public sealed class CourseRepository : ICourseRepository
                 price AS Price,
                 semester AS Semester,
                 noofmonths AS NoOfMonths
-            FROM dbprecious.course
+            FROM course
             ORDER BY courseid ASC;
             """;
 
@@ -43,7 +43,7 @@ public sealed class CourseRepository : ICourseRepository
                 price AS Price,
                 semester AS Semester,
                 noofmonths AS NoOfMonths
-            FROM dbprecious.course
+            FROM course
             WHERE courseid = @CourseId
             LIMIT 1;
             """;
@@ -56,7 +56,7 @@ public sealed class CourseRepository : ICourseRepository
     public async Task<int> CreateCourseAsync(UpsertCourseRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.course (coursename, addeddate, coursefullname, price, semester, noofmonths)
+            INSERT INTO course (coursename, addeddate, coursefullname, price, semester, noofmonths)
             VALUES (@CourseName, NOW(), @CourseFullName, @Price, @Semester, @NoOfMonths)
             RETURNING courseid;
             """;
@@ -68,7 +68,7 @@ public sealed class CourseRepository : ICourseRepository
     public async Task<bool> UpdateCourseAsync(int courseId, UpsertCourseRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            UPDATE dbprecious.course
+            UPDATE course
             SET coursename = @CourseName,
                 coursefullname = @CourseFullName,
                 price = @Price,
@@ -92,7 +92,7 @@ public sealed class CourseRepository : ICourseRepository
 
     public async Task<bool> DeleteCourseAsync(int courseId, CancellationToken cancellationToken = default)
     {
-        const string sql = "DELETE FROM dbprecious.course WHERE courseid = @CourseId;";
+        const string sql = "DELETE FROM course WHERE courseid = @CourseId;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteAsync(new CommandDefinition(sql, new { CourseId = courseId }, cancellationToken: cancellationToken)) > 0;
     }
@@ -110,7 +110,7 @@ public sealed class CourseRepository : ICourseRepository
                 orders1 AS Orders1,
                 examdate AS ExamDate,
                 examtime AS ExamTime
-            FROM dbprecious.paper
+            FROM paper
             ORDER BY COALESCE(orders, 9999) ASC, pid ASC;
             """;
 
@@ -122,7 +122,7 @@ public sealed class CourseRepository : ICourseRepository
     public async Task<int> CreatePaperAsync(UpsertPaperRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            INSERT INTO dbprecious.paper (papername, addeddate, time, noofquestion, orders, examdate, examtime)
+            INSERT INTO paper (papername, addeddate, time, noofquestion, orders, examdate, examtime)
             VALUES (@PaperName, NOW(), COALESCE(@Time, 0), @NoOfQuestion, @Orders, @ExamDate, @ExamTime)
             RETURNING pid;
             """;
@@ -134,7 +134,7 @@ public sealed class CourseRepository : ICourseRepository
     public async Task<bool> UpdatePaperAsync(int pid, UpsertPaperRequest request, CancellationToken cancellationToken = default)
     {
         const string sql = """
-            UPDATE dbprecious.paper
+            UPDATE paper
             SET papername = @PaperName,
                 time = COALESCE(@Time, 0),
                 noofquestion = @NoOfQuestion,
@@ -160,7 +160,7 @@ public sealed class CourseRepository : ICourseRepository
 
     public async Task<bool> DeletePaperAsync(int pid, CancellationToken cancellationToken = default)
     {
-        const string sql = "DELETE FROM dbprecious.paper WHERE pid = @Pid;";
+        const string sql = "DELETE FROM paper WHERE pid = @Pid;";
         using var conn = await _connectionFactory.OpenConnectionAsync(cancellationToken);
         return await conn.ExecuteAsync(new CommandDefinition(sql, new { Pid = pid }, cancellationToken: cancellationToken)) > 0;
     }
@@ -178,9 +178,9 @@ public sealed class CourseRepository : ICourseRepository
                 p.orders AS Orders,
                 p.examdate AS ExamDate,
                 p.examtime AS ExamTime
-            FROM dbprecious.mapcourse m
-            INNER JOIN dbprecious.course c ON c.courseid = m.courseid
-            INNER JOIN dbprecious.paper p ON p.pid = m.pid
+            FROM mapcourse m
+            INNER JOIN course c ON c.courseid = m.courseid
+            INNER JOIN paper p ON p.pid = m.pid
             WHERE m.courseid = @CourseId
             ORDER BY COALESCE(p.orders, 9999) ASC, p.pid ASC;
             """;
@@ -197,12 +197,12 @@ public sealed class CourseRepository : ICourseRepository
         using var tx = conn.BeginTransaction();
 
         await conn.ExecuteAsync(
-            new CommandDefinition("DELETE FROM dbprecious.mapcourse WHERE courseid = @CourseId;", new { CourseId = courseId }, tx, cancellationToken: cancellationToken));
+            new CommandDefinition("DELETE FROM mapcourse WHERE courseid = @CourseId;", new { CourseId = courseId }, tx, cancellationToken: cancellationToken));
 
         foreach (var pid in paperIds)
         {
             await conn.ExecuteAsync(
-                new CommandDefinition("INSERT INTO dbprecious.mapcourse (courseid, pid) VALUES (@CourseId, @Pid);", new { CourseId = courseId, Pid = pid }, tx, cancellationToken: cancellationToken));
+                new CommandDefinition("INSERT INTO mapcourse (courseid, pid) VALUES (@CourseId, @Pid);", new { CourseId = courseId, Pid = pid }, tx, cancellationToken: cancellationToken));
         }
 
         tx.Commit();
