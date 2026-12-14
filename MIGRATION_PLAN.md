@@ -1,0 +1,13 @@
+# Module-by-Module Migration Plan: Precious Computer (WebForms -> .NET 8 + PostgreSQL + React)
+
+Source Analyzed: `C:\Users\ADMIN\Desktop\precious` (`204` `.aspx` pages, `7` `.master` pages, `44` SQL Server tables, `33` stored procedures)
+
+## Phase Status
+
+- **Phase 1 (Completed)**: Repo scaffold, PostgreSQL schema (`database/001_schema_postgres.sql`), ASP.NET Core 8 Web API + Dapper + JWT Auth + BCrypt auto-upgrade (`AuthController`, `GeoController`, `HealthController`), React + Vite + TypeScript + Tailwind + Axios + TanStack `DataTable`, Linux VPS Nginx + systemd deployment templates, and unit tests.
+- **Phase 2 (Next)**: Public Portal, Enquiries (`Enquiry`, `stuenquire`), Student Online Admission (`register`, `StudentOnlineAdmission`), Public Status/Result/Admit/Hardware Verification (`CheckStatus`, `CheckHwStatus`, `AdmitCard`, `Marksheet`, `result`), and `MetaTags` SEO API.
+- **Phase 3**: Student Lifecycle, Courses & Academics (`StudentRegistration`, `EditStudent`, `CreateCourse`, `CreateTimeTable`, `Attendance`, `StudentICard`, `student/*` portal).
+- **Phase 4**: Examinations, Online Exam Runner, Question Bank, Results, Marksheets & Certificates (`OnlineExam/*`, `questionPaper`, `CreatePaper`, `CreateResult`, `Certificate*`).
+- **Phase 5**: Fees, Accounting Vouchers, Franchisee Wallet & Payment Gateways (`FeeReceiptCollection`, `FeesPaymentPlaned`, `FeeFine`, `Wallet`, `AccountHead`, `ExpenceVoucher`, `debitvoucher`, PhonePe & Razorpay backend-verified callbacks via environment secrets).
+- **Phase 6**: Stock/Inventory (`Stockbook`, `stockissue`, `stockreceive`), HR/Payroll (`EmployeeRegistration`, `EmployeeSalary`), Telecalling, Seminars & LWES Commissions, Hardware Service, Placements, Grievances, and SMS gateway service.
+- **Phase 7**: End-to-end verification, SQL Server-to-PostgreSQL data migration script, and production Linux VPS rollout behind Nginx.

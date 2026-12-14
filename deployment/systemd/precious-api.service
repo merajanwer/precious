@@ -1,0 +1,16 @@
+[Unit]
+Description=Precious Computer ASP.NET Core 8 Web API
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/var/www/precious/api
+ExecStart=/var/www/precious/api/Precious.Api
+Restart=always
+RestartSec=10
+KillSignal=SIGINT
+SyslogIdentifier=precious-api
+User=www-data
+EnvironmentFile=/etc/precious/precious.env
+
+[Install]
+WantedBy=multi-user.target
